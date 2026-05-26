@@ -1,0 +1,35 @@
+llama_model_path: "/usr/share/ollama/.ollama/models/blobs/sha256-735af2139dc652bf01112746474883d79a52fa1c19038265d363e3d42556f7a2"
+onnx_model_path: "models/all-MiniLM-L6-v2-onnx/model.onnx"
+tokenizer_json_path: "models/all-MiniLM-L6-v2-onnx/tokenizer.json"
+prompt_system_path: "configs/prompt_system.txt"
+
+# CPU-only defaults.
+n_gpu_layers: 0
+n_ctx: 2048
+n_batch: 512
+n_threads: 4
+
+# Ollama's gemma3:270m template is not automatically reused by llama.cpp here.
+# Keep the existing raw prompt path unless we explicitly tune this later.
+use_model_chat_template: false
+
+max_new_tokens: 128
+temperature: 0.1
+top_k: 40
+top_p: 0.95
+seed: 42
+
+repetition_penalty: 1.1
+repetition_penalty_last_n: 64
+
+stop_strings:
+  - "\nI don't know"
+  - "\n[Citation"
+  - "\n[Explanation"
+  - "\n[Context"
+  - "\n[Question"
+  - "\n[Answer"
+  - "\n[Explanation"
+  - "\n[Note"
+  - "\n**"
+  - "\n```"
