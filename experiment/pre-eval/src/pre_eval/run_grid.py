@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from .grid import GridSpec, RunSpec, load_grid
+from .paths import find_pre_eval_root, paths_for_run
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -75,13 +78,55 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--force cannot be combined with --force-predict")
 
     if args.dry_run:
-        print(f"grid={args.grid}")
-        print("dry_run=true")
-        print("planning is implemented in the next commit")
+        try:
+            grid = load_grid(args.grid)
+            runs = grid.iter_runs(
+                dataset=args.dataset,
+                chunk_size=args.chunk_size,
+                retrieval_top_k=args.retrieval_top_k,
+                limit_override=args.limit,
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            parser.error(str(exc))
+
+        if not runs:
+            parser.error("selected filters matched no runs")
+
+        _print_dry_run(args.grid, grid, runs)
         return 0
 
     parser.error("execution is not implemented yet; use --dry-run or --help")
     return 2
+
+
+def _print_dry_run(grid_path: Path, grid: GridSpec, runs: list[RunSpec]) -> None:
+    pre_eval_root = find_pre_eval_root(grid_path)
+    index_paths: dict[tuple[str, int], Path] = {}
+    for run in runs:
+        run_paths = paths_for_run(pre_eval_root, run)
+        index_paths.setdefault((run.dataset_variant, run.chunk_size), run_paths.index_dir)
+
+    print(f"grid = {grid_path}")
+    print(f"pre_eval_root = {pre_eval_root}")
+    print("dry_run = true")
+    print(f"chunk_overlap = {grid.chunk_overlap} fixed")
+    print(f"runs = {len(runs)}")
+    print(f"indexes = {len(index_paths)}")
+    print(f"expected prediction rows = {sum(run.limit for run in runs)}")
+    print("index paths:")
+    for key, index_path in index_paths.items():
+        print(f"  {key[0]}/cs_{key[1]} -> {_relative_to_root(pre_eval_root, index_path)}")
+    print("run paths:")
+    for run in runs:
+        run_dir = paths_for_run(pre_eval_root, run).run_dir
+        print(f"  {run.dataset_variant}/{run.run_id} -> {_relative_to_root(pre_eval_root, run_dir)}")
+
+
+def _relative_to_root(pre_eval_root: Path, path: Path) -> Path:
+    try:
+        return path.relative_to(pre_eval_root)
+    except ValueError:
+        return path
 
 
 if __name__ == "__main__":
