@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from .config_writer import PreparedRun, prepare_runs
 from .grid import GridSpec, RunSpec, load_grid
 from .paths import find_pre_eval_root, paths_for_run
 
@@ -24,6 +25,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run",
         action="store_true",
         help="Print the planned runs without executing C++ binaries.",
+    )
+    parser.add_argument(
+        "--prepare-only",
+        action="store_true",
+        help="Write per-run C++ configs and manifests without executing C++ binaries.",
     )
     parser.add_argument(
         "--skip-ragas",
@@ -77,26 +83,39 @@ def main(argv: list[str] | None = None) -> int:
     if args.force and args.force_predict:
         parser.error("--force cannot be combined with --force-predict")
 
+    if args.prepare_only and args.ragas_only:
+        parser.error("--prepare-only cannot be combined with --ragas-only")
+
+    grid, runs = _load_selected_runs(parser, args)
+
     if args.dry_run:
-        try:
-            grid = load_grid(args.grid)
-            runs = grid.iter_runs(
-                dataset=args.dataset,
-                chunk_size=args.chunk_size,
-                retrieval_top_k=args.retrieval_top_k,
-                limit_override=args.limit,
-            )
-        except (FileNotFoundError, ValueError) as exc:
-            parser.error(str(exc))
-
-        if not runs:
-            parser.error("selected filters matched no runs")
-
         _print_dry_run(args.grid, grid, runs)
         return 0
 
-    parser.error("execution is not implemented yet; use --dry-run or --help")
+    if args.prepare_only:
+        prepared = prepare_runs(find_pre_eval_root(args.grid), runs)
+        _print_prepare_result(prepared)
+        return 0
+
+    parser.error("execution is not implemented yet; use --dry-run, --prepare-only, or --help")
     return 2
+
+
+def _load_selected_runs(parser: argparse.ArgumentParser, args: argparse.Namespace) -> tuple[GridSpec, list[RunSpec]]:
+    try:
+        grid = load_grid(args.grid)
+        runs = grid.iter_runs(
+            dataset=args.dataset,
+            chunk_size=args.chunk_size,
+            retrieval_top_k=args.retrieval_top_k,
+            limit_override=args.limit,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        parser.error(str(exc))
+
+    if not runs:
+        parser.error("selected filters matched no runs")
+    return grid, runs
 
 
 def _print_dry_run(grid_path: Path, grid: GridSpec, runs: list[RunSpec]) -> None:
@@ -120,6 +139,15 @@ def _print_dry_run(grid_path: Path, grid: GridSpec, runs: list[RunSpec]) -> None
     for run in runs:
         run_dir = paths_for_run(pre_eval_root, run).run_dir
         print(f"  {run.dataset_variant}/{run.run_id} -> {_relative_to_root(pre_eval_root, run_dir)}")
+
+
+def _print_prepare_result(prepared: list[PreparedRun]) -> None:
+    print(f"prepared runs = {len(prepared)}")
+    print("generated configs:")
+    for item in prepared:
+        model_path = _relative_to_root(item.paths.pre_eval_root, item.paths.model_config_path)
+        retrieval_path = _relative_to_root(item.paths.pre_eval_root, item.paths.retrieval_config_path)
+        print(f"  {item.run.dataset_variant}/{item.run.run_id} -> {model_path}, {retrieval_path}")
 
 
 def _relative_to_root(pre_eval_root: Path, path: Path) -> Path:
