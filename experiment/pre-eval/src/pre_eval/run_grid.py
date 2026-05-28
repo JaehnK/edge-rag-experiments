@@ -8,6 +8,7 @@ from pathlib import Path
 from .config_writer import PreparedRun, prepare_runs
 from .grid import GridSpec, RunSpec, load_grid
 from .paths import find_pre_eval_root, paths_for_run
+from .subprocess_runner import RunResult, run_cpp_rag
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -85,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.prepare_only and args.ragas_only:
         parser.error("--prepare-only cannot be combined with --ragas-only")
+    if args.ragas_only:
+        parser.error("RAGAS evaluation is not implemented yet")
 
     grid, runs = _load_selected_runs(parser, args)
 
@@ -97,7 +100,17 @@ def main(argv: list[str] | None = None) -> int:
         _print_prepare_result(prepared)
         return 0
 
-    parser.error("execution is not implemented yet; use --dry-run, --prepare-only, or --help")
+    if args.skip_ragas:
+        pre_eval_root = find_pre_eval_root(args.grid)
+        prepared = prepare_runs(pre_eval_root, runs)
+        try:
+            results = run_cpp_rag(pre_eval_root, prepared, force=args.force, force_predict=args.force_predict)
+        except RuntimeError as exc:
+            parser.error(str(exc))
+        _print_run_results(results)
+        return 0
+
+    parser.error("RAGAS evaluation is not implemented yet; use --skip-ragas")
     return 2
 
 
@@ -148,6 +161,19 @@ def _print_prepare_result(prepared: list[PreparedRun]) -> None:
         model_path = _relative_to_root(item.paths.pre_eval_root, item.paths.model_config_path)
         retrieval_path = _relative_to_root(item.paths.pre_eval_root, item.paths.retrieval_config_path)
         print(f"  {item.run.dataset_variant}/{item.run.run_id} -> {model_path}, {retrieval_path}")
+
+
+def _print_run_results(results: list[RunResult]) -> None:
+    print(f"completed runs = {len(results)}")
+    print(f"predictions rows = {sum(result.prediction_rows for result in results)}")
+    for result in results:
+        run = result.prepared.run
+        index_status = "reused" if result.index_reused else "built"
+        predictions_status = "reused" if result.predictions_reused else "written"
+        print(
+            f"  {run.dataset_variant}/{run.run_id} "
+            f"index={index_status} predictions={predictions_status} rows={result.prediction_rows} manifest.status=ok"
+        )
 
 
 def _relative_to_root(pre_eval_root: Path, path: Path) -> Path:

@@ -17,6 +17,10 @@ class RunPaths:
     retrieval_config_path: Path
     predictions_path: Path
     predictions_manifest_path: Path
+    ingest_stdout_path: Path
+    ingest_stderr_path: Path
+    query_stdout_path: Path
+    query_stderr_path: Path
     ragas_scores_path: Path
     ragas_mean_score_path: Path
     run_manifest_path: Path
@@ -42,6 +46,10 @@ def paths_for_run(pre_eval_root: Path, run: RunSpec) -> RunPaths:
         retrieval_config_path=run_dir / "retrieval.yaml",
         predictions_path=predictions_path,
         predictions_manifest_path=Path(str(predictions_path) + ".manifest.json"),
+        ingest_stdout_path=run_dir / "rag_ingest.stdout.log",
+        ingest_stderr_path=run_dir / "rag_ingest.stderr.log",
+        query_stdout_path=run_dir / "rag_query.stdout.log",
+        query_stderr_path=run_dir / "rag_query.stderr.log",
         ragas_scores_path=run_dir / "ragas_scores.csv",
         ragas_mean_score_path=run_dir / "ragas_mean_score.csv",
         run_manifest_path=run_dir / "manifest.json",

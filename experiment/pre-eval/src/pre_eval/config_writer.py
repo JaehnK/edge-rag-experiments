@@ -35,13 +35,14 @@ def write_run_configs(project_root: Path, run: RunSpec, run_paths: RunPaths) -> 
 
     model_template_path = project_root / "configs" / "model.yaml"
     retrieval_template_path = _retrieval_template_path(project_root, run)
-    shutil.copyfile(model_template_path, run_paths.model_config_path)
+    retrieval_template = _load_retrieval_template(retrieval_template_path)
+    _write_model_config(model_template_path, run_paths.model_config_path, retrieval_template)
     _write_retrieval_config(
         run_paths.retrieval_config_path,
         project_root,
         run,
         run_paths,
-        _load_retrieval_template(retrieval_template_path),
+        retrieval_template,
     )
 
 
@@ -76,6 +77,13 @@ def write_run_manifest(project_root: Path, run: RunSpec, run_paths: RunPaths) ->
         },
     }
     write_json(run_paths.run_manifest_path, manifest)
+
+
+def _write_model_config(template_path: Path, output_path: Path, retrieval_template: dict[str, Any]) -> None:
+    shutil.copyfile(template_path, output_path)
+    prompt_path = retrieval_template["prompt"]["system_prompt_path"]
+    with output_path.open("a", encoding="utf-8") as file:
+        file.write(f'\nprompt_system_path: "{prompt_path}"\n')
 
 
 def _retrieval_template_path(project_root: Path, run: RunSpec) -> Path:
