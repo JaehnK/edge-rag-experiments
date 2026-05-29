@@ -1,63 +1,26 @@
-"""Evaluate prediction JSONL files with RAGAS."""
+"""RAGAS evaluation for C++ RAG prediction files."""
 
 from __future__ import annotations
 
 import csv
 import json
+import math
 import os
+import warnings
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from ragas import EvaluationDataset, evaluate
-from ragas.llms.base import LangchainLLMWrapper
-from ragas.metrics import Faithfulness, LLMContextPrecisionWithReference, LLMContextRecall, ResponseRelevancy
-
 from .config_writer import PreparedRun
-from .manifest import file_record, read_json, write_json
-from .metrics import RAGAS_SCORE_COLUMNS, prediction_metadata, summarize_scores
+from .manifest import count_jsonl_rows, file_record, read_json, write_json
+from .metrics import RAGAS_SCORE_COLUMNS, TRACE_COLUMNS, prediction_metadata, summarize_scores
 
 
-SCORE_FIELDS = (
-    "sample_id",
-    "dataset",
-    "split",
-    "chunk_size",
-    "chunk_overlap",
-    "retrieval_top_k",
-    "faithfulness",
-    "answer_relevancy",
-    "context_precision",
-    "context_recall",
-    "retrieve_ms",
-    "generate_ms",
-    "total_ms",
-    "output_tokens",
-    "ragas_error",
-)
-
-MEAN_FIELDS = (
-    "dataset",
-    "dataset_variant",
-    "run_id",
-    "chunk_size",
-    "chunk_overlap",
-    "retrieval_top_k",
-    "rows",
-    "ragas_error_count",
-    "ragas_error_rate",
-    "mean_faithfulness",
-    "mean_answer_relevancy",
-    "mean_context_precision",
-    "mean_context_recall",
-    "retrieve_ms_mean",
-    "generate_ms_mean",
-    "total_ms_mean",
-    "output_tokens_mean",
-)
+DEFAULT_RAGAS_MODEL = "gpt-5.5"
+DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small"
+DEFAULT_REASONING_EFFORT = "low"
+MAX_ERROR_RATE = 0.10
 
 
 @dataclass(frozen=True)
@@ -66,154 +29,231 @@ class RagasRunResult:
     rows: int
     error_count: int
     error_rate: float
+    mean_scores_path: Path
+    scores_path: Path
 
 
-def evaluate_ragas_runs(
-    pre_eval_root: Path,
-    prepared: list[PreparedRun],
-    force: bool = False,
-) -> list[RagasRunResult]:
-    _load_openai_env(pre_eval_root)
-    _ensure_openai_key()
+def evaluate_ragas_runs(pre_eval_root: Path, prepared: list[PreparedRun], force: bool) -> list[RagasRunResult]:
+    _load_env(pre_eval_root / ".env")
+    project_root = pre_eval_root.parent.parent
     results: list[RagasRunResult] = []
     for item in prepared:
-        results.append(evaluate_ragas_run(pre_eval_root, item, force=force))
+        result = evaluate_ragas_run(project_root, item, force=force)
+        results.append(result)
     return results
 
 
-def evaluate_ragas_run(pre_eval_root: Path, item: PreparedRun, force: bool = False) -> RagasRunResult:
+def evaluate_ragas_run(project_root: Path, item: PreparedRun, force: bool) -> RagasRunResult:
     paths = item.paths
-    if _ragas_ready(paths.ragas_scores_path, paths.ragas_mean_score_path) and not force:
-        rows = _read_csv_rows(paths.ragas_scores_path)
-        summary = _read_csv_rows(paths.ragas_mean_score_path)[0]
-        _write_ragas_manifest(pre_eval_root, item, summary)
-        return RagasRunResult(
-            prepared=item,
-            rows=len(rows),
-            error_count=int(summary.get("ragas_error_count") or 0),
-            error_rate=float(summary.get("ragas_error_rate") or 0.0),
-        )
+    if not paths.predictions_path.exists():
+        raise RuntimeError(f"predictions.jsonl not found: {paths.predictions_path}")
+    if not force:
+        existing = _existing_ragas_result(item)
+        if existing is not None:
+            _write_ragas_success_manifest(project_root, item, existing)
+            return RagasRunResult(
+                prepared=item,
+                rows=int(existing["rows"]),
+                error_count=int(existing["ragas_error_count"]),
+                error_rate=float(existing["ragas_error_rate"]),
+                mean_scores_path=paths.ragas_mean_score_path,
+                scores_path=paths.ragas_scores_path,
+            )
 
-    predictions = _read_predictions(paths.predictions_path)
-    dataset = EvaluationDataset.from_list([_to_ragas_sample(row) for row in predictions])
+    prediction_rows = _load_prediction_rows(paths.predictions_path)
+    if len(prediction_rows) != item.run.limit:
+        raise RuntimeError(f"predictions rows mismatch: expected {item.run.limit}, got {len(prediction_rows)}")
+
+    _require_openai_key()
+    ragas_records = _run_ragas(prediction_rows)
+    score_rows = _merge_scores(item, prediction_rows, ragas_records)
+    summary = summarize_scores(score_rows)
+    _write_scores_csv(paths.ragas_scores_path, score_rows)
+    _write_mean_csv(paths.ragas_mean_score_path, item, summary)
+    if summary["ragas_error_rate"] > MAX_ERROR_RATE:
+        _write_ragas_failure(item, f"RAGAS error_rate exceeded {MAX_ERROR_RATE}: {summary['ragas_error_rate']}", summary)
+        raise RuntimeError(f"RAGAS error_rate exceeded {MAX_ERROR_RATE}: {summary['ragas_error_rate']}")
+
+    _write_ragas_success_manifest(project_root, item, summary)
+    return RagasRunResult(
+        prepared=item,
+        rows=len(score_rows),
+        error_count=int(summary["ragas_error_count"]),
+        error_rate=float(summary["ragas_error_rate"]),
+        mean_scores_path=paths.ragas_mean_score_path,
+        scores_path=paths.ragas_scores_path,
+    )
+
+
+def _run_ragas(prediction_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+    from ragas import EvaluationDataset, evaluate
+    from ragas.llms.base import LangchainLLMWrapper
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        from ragas.metrics import Faithfulness, LLMContextPrecisionWithReference, LLMContextRecall, ResponseRelevancy
+
+    model = os.getenv("RAGAS_MODEL", DEFAULT_RAGAS_MODEL)
+    embedding_model = os.getenv("RAGAS_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
+    reasoning_effort = os.getenv("RAGAS_REASONING_EFFORT", DEFAULT_REASONING_EFFORT)
+    llm = LangchainLLMWrapper(
+        ChatOpenAI(model=model, reasoning_effort=reasoning_effort),
+        bypass_temperature=True,
+        bypass_n=True,
+    )
+    embeddings = OpenAIEmbeddings(model=embedding_model)
+    dataset = EvaluationDataset.from_list(
+        [
+            {
+                "user_input": row["user_input"],
+                "response": row["response"],
+                "retrieved_contexts": row["retrieved_contexts"],
+                "reference": row["reference"],
+            }
+            for row in prediction_rows
+        ]
+    )
     result = evaluate(
         dataset,
         metrics=[
-            Faithfulness(),
-            ResponseRelevancy(),
-            LLMContextPrecisionWithReference(),
-            LLMContextRecall(),
+            Faithfulness(name="faithfulness"),
+            ResponseRelevancy(name="answer_relevancy"),
+            LLMContextPrecisionWithReference(name="context_precision"),
+            LLMContextRecall(name="context_recall"),
         ],
-        llm=_judge_llm(),
-        embeddings=_judge_embeddings(),
+        llm=llm,
+        embeddings=embeddings,
         raise_exceptions=False,
         show_progress=False,
     )
-
-    result_df = result.to_pandas()
-    score_rows = _score_rows(item, predictions, result_df.to_dict(orient="records"))
-    summary = summarize_scores(score_rows)
-    if summary["ragas_error_rate"] > 0.10:
-        _write_ragas_failure(item, summary)
-        raise RuntimeError(f"RAGAS error_rate exceeded 0.10 for {item.run.dataset_variant}/{item.run.run_id}")
-
-    _write_csv(paths.ragas_scores_path, SCORE_FIELDS, score_rows)
-    mean_row = _mean_row(item, summary)
-    _write_csv(paths.ragas_mean_score_path, MEAN_FIELDS, [mean_row])
-    _write_ragas_manifest(pre_eval_root, item, mean_row)
-    return RagasRunResult(
-        prepared=item,
-        rows=int(summary["rows"]),
-        error_count=int(summary["ragas_error_count"]),
-        error_rate=float(summary["ragas_error_rate"]),
-    )
+    return _evaluation_result_records(result)
 
 
-def _to_ragas_sample(row: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "user_input": row["user_input"],
-        "response": row["response"],
-        "retrieved_contexts": row["retrieved_contexts"],
-        "reference": row["reference"],
-    }
+def _evaluation_result_records(result: Any) -> list[dict[str, Any]]:
+    if hasattr(result, "to_pandas"):
+        return result.to_pandas().to_dict(orient="records")
+    if hasattr(result, "scores"):
+        return [dict(row) for row in result.scores]
+    raise RuntimeError("Unsupported RAGAS EvaluationResult shape")
 
 
-def _score_rows(
+def _merge_scores(
     item: PreparedRun,
-    predictions: list[dict[str, Any]],
-    ragas_rows: list[dict[str, Any]],
+    prediction_rows: list[dict[str, Any]],
+    ragas_records: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
+    if len(prediction_rows) != len(ragas_records):
+        raise RuntimeError(f"RAGAS row count mismatch: expected {len(prediction_rows)}, got {len(ragas_records)}")
+
     rows: list[dict[str, Any]] = []
-    for prediction, ragas_row in zip(predictions, ragas_rows):
-        score_row: dict[str, Any] = {
+    for prediction, ragas_record in zip(prediction_rows, ragas_records):
+        row = {
             "sample_id": prediction.get("sample_id"),
-            "dataset": item.run.dataset,
+            "dataset": prediction.get("dataset", item.run.dataset),
             "split": prediction.get("split", "test"),
             "chunk_size": item.run.chunk_size,
             "chunk_overlap": item.run.chunk_overlap,
             "retrieval_top_k": item.run.retrieval_top_k,
-            "faithfulness": _value(ragas_row, "faithfulness"),
-            "answer_relevancy": _value(ragas_row, "answer_relevancy"),
-            "context_precision": _value(
-                ragas_row,
-                "context_precision",
-                "context_precision_with_reference",
-                "llm_context_precision_with_reference",
-            ),
-            "context_recall": _value(ragas_row, "context_recall"),
-            "ragas_error": "",
         }
-        score_row.update(prediction_metadata(prediction))
-        if any(score_row.get(column) == "" for column in RAGAS_SCORE_COLUMNS):
-            score_row["ragas_error"] = "missing_score"
-        rows.append(score_row)
+        for column in RAGAS_SCORE_COLUMNS:
+            row[column] = _score_value(ragas_record, column)
+        row.update(prediction_metadata(prediction))
+        row["ragas_error"] = "missing_score" if any(row.get(column) is None for column in RAGAS_SCORE_COLUMNS) else ""
+        rows.append(row)
     return rows
 
 
-def _mean_row(item: PreparedRun, summary: dict[str, Any]) -> dict[str, Any]:
-    row: dict[str, Any] = {
+def _existing_ragas_result(item: PreparedRun) -> dict[str, Any] | None:
+    paths = item.paths
+    if not paths.ragas_scores_path.exists() or not paths.ragas_mean_score_path.exists():
+        return None
+    summary = _read_first_csv_row(paths.ragas_mean_score_path)
+    rows = int(float(summary.get("rows") or count_jsonl_rows(paths.ragas_scores_path) - 1))
+    error_rate = float(summary.get("ragas_error_rate") or 0.0)
+    if rows != item.run.limit or count_jsonl_rows(paths.ragas_scores_path) - 1 != rows or error_rate > MAX_ERROR_RATE:
+        return None
+    return {
+        "rows": rows,
+        "ragas_error_count": int(float(summary.get("ragas_error_count") or 0)),
+        "ragas_error_rate": error_rate,
+    }
+
+
+def _load_prediction_rows(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                rows.append(json.loads(line))
+    if not rows:
+        raise RuntimeError(f"predictions.jsonl is empty: {path}")
+    return rows
+
+
+def _write_scores_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    columns = [
+        "sample_id",
+        "dataset",
+        "split",
+        "chunk_size",
+        "chunk_overlap",
+        "retrieval_top_k",
+        *RAGAS_SCORE_COLUMNS,
+        *TRACE_COLUMNS,
+        "ragas_error",
+    ]
+    _write_csv(path, columns, rows)
+
+
+def _write_mean_csv(path: Path, item: PreparedRun, summary: dict[str, Any]) -> None:
+    row = {
         "dataset": item.run.dataset,
         "dataset_variant": item.run.dataset_variant,
         "run_id": item.run.run_id,
         "chunk_size": item.run.chunk_size,
         "chunk_overlap": item.run.chunk_overlap,
         "retrieval_top_k": item.run.retrieval_top_k,
+        **summary,
     }
-    row.update(summary)
-    return row
+    _write_csv(path, list(row.keys()), [row])
 
 
-def _write_ragas_manifest(pre_eval_root: Path, item: PreparedRun, mean_row: dict[str, Any]) -> None:
+def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: _csv_value(row.get(key)) for key in fieldnames})
+
+
+def _write_ragas_success_manifest(project_root: Path, item: PreparedRun, summary: dict[str, Any]) -> None:
     if item.paths.error_path.exists():
         item.paths.error_path.unlink()
-    project_root = pre_eval_root.parent.parent
-    manifest = read_json(item.paths.run_manifest_path)
-    manifest["status"] = "ok" if float(mean_row["ragas_error_rate"]) == 0.0 else "partial_ok"
+    manifest = read_json(item.paths.run_manifest_path) if item.paths.run_manifest_path.exists() else {}
+    artifacts = manifest.setdefault("artifacts", {})
+    artifacts["ragas_scores"] = _repo_file_record(project_root, item.paths.ragas_scores_path)
+    artifacts["ragas_mean_score"] = _repo_file_record(project_root, item.paths.ragas_mean_score_path)
+    manifest["status"] = "ok" if int(summary["ragas_error_count"]) == 0 else "partial_ok"
     manifest["ragas"] = {
         "provider": "openai",
-        "model": _ragas_model(),
-        "embedding_model": _embedding_model(),
+        "model": os.getenv("RAGAS_MODEL", DEFAULT_RAGAS_MODEL),
+        "embedding_model": os.getenv("RAGAS_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL),
         "ragas_version": _package_version("ragas"),
         "openai_version": _package_version("openai"),
-        "scores_path": _relative_to_root(project_root, item.paths.ragas_scores_path),
-        "mean_score_path": _relative_to_root(project_root, item.paths.ragas_mean_score_path),
-        "rows": mean_row["rows"],
-        "error_count": mean_row["ragas_error_count"],
-        "error_rate": mean_row["ragas_error_rate"],
+        "scores_path": _repo_relative(project_root, item.paths.ragas_scores_path),
+        "mean_score_path": _repo_relative(project_root, item.paths.ragas_mean_score_path),
+        "reasoning_effort_requested": os.getenv("RAGAS_REASONING_EFFORT", DEFAULT_REASONING_EFFORT),
+        "reasoning_effort_applied": True,
+        "rows": summary["rows"],
+        "error_count": summary["ragas_error_count"],
+        "error_rate": summary["ragas_error_rate"],
     }
-    manifest.setdefault("artifacts", {})
-    manifest["artifacts"]["ragas_scores"] = _relative_file_record(project_root, item.paths.ragas_scores_path)
-    manifest["artifacts"]["ragas_mean_score"] = _relative_file_record(project_root, item.paths.ragas_mean_score_path)
     write_json(item.paths.run_manifest_path, manifest)
 
 
-def _write_ragas_failure(item: PreparedRun, summary: dict[str, Any]) -> None:
-    error = {
-        "status": "error",
-        "stage": "ragas",
-        "message": "RAGAS error_rate exceeded policy",
-        "summary": summary,
-    }
+def _write_ragas_failure(item: PreparedRun, message: str, summary: dict[str, Any]) -> None:
+    error = {"status": "error", "stage": "ragas", "message": message, "summary": summary}
     write_json(item.paths.error_path, error)
     if item.paths.run_manifest_path.exists():
         manifest = read_json(item.paths.run_manifest_path)
@@ -222,72 +262,54 @@ def _write_ragas_failure(item: PreparedRun, summary: dict[str, Any]) -> None:
         write_json(item.paths.run_manifest_path, manifest)
 
 
-def _read_predictions(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
-        raise RuntimeError(f"predictions.jsonl not found: {path}")
-    rows: list[dict[str, Any]] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            rows.append(json.loads(line))
-    if not rows:
-        raise RuntimeError(f"predictions.jsonl is empty: {path}")
-    return rows
-
-
-def _read_csv_rows(path: Path) -> list[dict[str, Any]]:
+def _read_first_csv_row(path: Path) -> dict[str, str]:
     with path.open("r", encoding="utf-8", newline="") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return next(reader)
 
 
-def _write_csv(path: Path, fieldnames: tuple[str, ...], rows: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+def _load_env(path: Path) -> None:
+    from dotenv import load_dotenv
 
-
-def _ragas_ready(scores_path: Path, mean_path: Path) -> bool:
-    return scores_path.is_file() and mean_path.is_file()
-
-
-def _load_openai_env(pre_eval_root: Path) -> None:
-    load_dotenv(pre_eval_root / ".env")
+    load_dotenv(path)
     if "OPENAI_API_KEY" not in os.environ and "OPEN_API_KEY" in os.environ:
         os.environ["OPENAI_API_KEY"] = os.environ["OPEN_API_KEY"]
 
 
-def _ensure_openai_key() -> None:
-    if not os.environ.get("OPENAI_API_KEY"):
+def _require_openai_key() -> None:
+    if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is required for RAGAS evaluation")
 
 
-def _judge_llm() -> LangchainLLMWrapper:
-    llm = ChatOpenAI(
-        model=_ragas_model(),
-        reasoning_effort=os.environ.get("RAGAS_REASONING_EFFORT", "low"),
-    )
-    return LangchainLLMWrapper(llm, bypass_temperature=True, bypass_n=True)
+def _clean_number(value: Any) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(number):
+        return None
+    return number
 
 
-def _judge_embeddings() -> OpenAIEmbeddings:
-    return OpenAIEmbeddings(model=_embedding_model())
-
-
-def _ragas_model() -> str:
-    return os.environ.get("RAGAS_MODEL", "gpt-5.5")
-
-
-def _embedding_model() -> str:
-    return os.environ.get("RAGAS_EMBEDDING_MODEL", "text-embedding-3-small")
-
-
-def _value(row: dict[str, Any], *names: str) -> Any:
-    for name in names:
-        value = row.get(name)
-        if value is not None and value == value:
+def _score_value(record: dict[str, Any], column: str) -> float | None:
+    aliases = {
+        "context_precision": (
+            "context_precision",
+            "context_precision_with_reference",
+            "llm_context_precision_with_reference",
+        )
+    }
+    for key in aliases.get(column, (column,)):
+        value = _clean_number(record.get(key))
+        if value is not None:
             return value
-    return ""
+    return None
+
+
+def _csv_value(value: Any) -> Any:
+    return "" if value is None else value
 
 
 def _package_version(name: str) -> str | None:
@@ -297,14 +319,14 @@ def _package_version(name: str) -> str | None:
         return None
 
 
-def _relative_file_record(root: Path, path: Path) -> dict[str, Any]:
+def _repo_file_record(project_root: Path, path: Path) -> dict[str, Any]:
     record = file_record(path)
-    record["path"] = _relative_to_root(root, path)
+    record["path"] = _repo_relative(project_root, path)
     return record
 
 
-def _relative_to_root(pre_eval_root: Path, path: Path) -> str:
+def _repo_relative(project_root: Path, path: Path) -> str:
     try:
-        return str(path.relative_to(pre_eval_root))
+        return str(path.relative_to(project_root))
     except ValueError:
         return str(path)

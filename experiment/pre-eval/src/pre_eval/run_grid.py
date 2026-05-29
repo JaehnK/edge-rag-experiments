@@ -9,7 +9,7 @@ from .config_writer import PreparedRun, prepare_runs
 from .grid import GridSpec, RunSpec, load_grid
 from .paths import find_pre_eval_root, paths_for_run
 from .ragas_eval import RagasRunResult, evaluate_ragas_runs
-from .report import write_reports
+from .report import build_reports
 from .subprocess_runner import RunResult, run_cpp_rag
 
 
@@ -85,7 +85,6 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--ragas-only cannot be combined with --skip-ragas")
     if args.force and args.force_predict:
         parser.error("--force cannot be combined with --force-predict")
-
     if args.prepare_only and args.ragas_only:
         parser.error("--prepare-only cannot be combined with --ragas-only")
 
@@ -102,13 +101,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.ragas_only:
-        prepared = _planned_runs(pre_eval_root, runs)
+        prepared = _prepared_from_existing(pre_eval_root, runs)
         try:
-            ragas_results = evaluate_ragas_runs(pre_eval_root, prepared, force=args.force or args.force_predict)
-            summary_path, best_path = write_reports(pre_eval_root)
+            ragas_results = evaluate_ragas_runs(pre_eval_root, prepared, force=args.force_predict)
         except RuntimeError as exc:
             parser.error(str(exc))
-        _print_ragas_results(pre_eval_root, ragas_results, summary_path, best_path)
+        _print_ragas_results(ragas_results, pre_eval_root)
         return 0
 
     prepared = prepare_runs(pre_eval_root, runs)
@@ -121,13 +119,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        results = run_cpp_rag(pre_eval_root, prepared, force=args.force, force_predict=args.force_predict)
+        run_results = run_cpp_rag(pre_eval_root, prepared, force=args.force, force_predict=args.force_predict)
         ragas_results = evaluate_ragas_runs(pre_eval_root, prepared, force=args.force or args.force_predict)
-        summary_path, best_path = write_reports(pre_eval_root)
     except RuntimeError as exc:
         parser.error(str(exc))
-    _print_run_results(results)
-    _print_ragas_results(pre_eval_root, ragas_results, summary_path, best_path)
+    _print_run_results(run_results)
+    _print_ragas_results(ragas_results, pre_eval_root)
     return 0
 
 
@@ -193,26 +190,22 @@ def _print_run_results(results: list[RunResult]) -> None:
         )
 
 
-def _planned_runs(pre_eval_root: Path, runs: list[RunSpec]) -> list[PreparedRun]:
-    return [PreparedRun(run=run, paths=paths_for_run(pre_eval_root, run)) for run in runs]
-
-
-def _print_ragas_results(
-    pre_eval_root: Path,
-    results: list[RagasRunResult],
-    summary_path: Path,
-    best_path: Path,
-) -> None:
+def _print_ragas_results(results: list[RagasRunResult], pre_eval_root: Path) -> None:
+    summary_path, best_path = build_reports(pre_eval_root)
     print(f"ragas runs = {len(results)}")
     print(f"ragas rows = {sum(result.rows for result in results)}")
     for result in results:
         run = result.prepared.run
         print(
             f"  {run.dataset_variant}/{run.run_id} "
-            f"rows={result.rows} error_rate={result.error_rate:.4f} manifest.status=ok"
+            f"rows={result.rows} error_rate={result.error_rate:.4f} scores={_relative_to_root(pre_eval_root, result.scores_path)}"
         )
     print(f"summary = {_relative_to_root(pre_eval_root, summary_path)}")
     print(f"best_by_dataset = {_relative_to_root(pre_eval_root, best_path)}")
+
+
+def _prepared_from_existing(pre_eval_root: Path, runs: list[RunSpec]) -> list[PreparedRun]:
+    return [PreparedRun(run=run, paths=paths_for_run(pre_eval_root, run)) for run in runs]
 
 
 def _relative_to_root(pre_eval_root: Path, path: Path) -> Path:

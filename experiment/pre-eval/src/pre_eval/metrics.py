@@ -20,6 +20,17 @@ TRACE_COLUMNS = (
     "output_tokens",
 )
 
+MEAN_COLUMNS = (
+    "mean_faithfulness",
+    "mean_answer_relevancy",
+    "mean_context_precision",
+    "mean_context_recall",
+    "retrieve_ms_mean",
+    "generate_ms_mean",
+    "total_ms_mean",
+    "output_tokens_mean",
+)
+
 
 def prediction_metadata(row: dict[str, Any]) -> dict[str, Any]:
     trace = row.get("trace") or {}
@@ -32,21 +43,27 @@ def prediction_metadata(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def mean(values: list[Any]) -> float | None:
+    numeric = [float(value) for value in values if _is_number(value)]
+    if not numeric:
+        return None
+    return sum(numeric) / len(numeric)
+
+
 def missing_score_count(rows: list[dict[str, Any]]) -> int:
     count = 0
     for row in rows:
-        if any(not is_number(row.get(column)) for column in RAGAS_SCORE_COLUMNS):
+        if any(not _is_number(row.get(column)) for column in RAGAS_SCORE_COLUMNS):
             count += 1
     return count
 
 
 def summarize_scores(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    ragas_error_count = missing_score_count(rows)
     summary: dict[str, Any] = {
         "rows": len(rows),
-        "ragas_error_count": ragas_error_count,
-        "ragas_error_rate": (ragas_error_count / len(rows)) if rows else 0.0,
+        "ragas_error_count": missing_score_count(rows),
     }
+    summary["ragas_error_rate"] = (summary["ragas_error_count"] / len(rows)) if rows else 0.0
     for column in RAGAS_SCORE_COLUMNS:
         summary[f"mean_{column}"] = mean([row.get(column) for row in rows])
     for column in TRACE_COLUMNS:
@@ -54,14 +71,7 @@ def summarize_scores(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return summary
 
 
-def mean(values: list[Any]) -> float | None:
-    numeric = [float(value) for value in values if is_number(value)]
-    if not numeric:
-        return None
-    return sum(numeric) / len(numeric)
-
-
-def is_number(value: Any) -> bool:
+def _is_number(value: Any) -> bool:
     if value is None or value == "":
         return False
     try:
