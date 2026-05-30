@@ -276,6 +276,21 @@ sample row에 error 기록
 run은 계속 진행
 ```
 
+RAGAS 실행 안정화 정책:
+
+```yaml
+ragas_batch_size: 5
+ragas_max_workers: 2
+ragas_timeout_seconds: 600
+ragas_max_retries: 6
+ragas_max_wait_seconds: 120
+ragas_resume_policy: reuse_complete_sample_rows
+```
+
+RAGAS는 run 전체 50 samples를 한 번에 평가하지 않고 `ragas_batch_size` 단위로 나누어 평가한다. 각 batch가 끝날 때마다 `ragas_scores.csv`와 `ragas_mean_score.csv`를 갱신한다.
+
+재시작 시 `ragas_scores.csv`가 현재 `predictions.jsonl`보다 최신이고, sample row의 RAGAS 4개 지표가 모두 존재하면 해당 sample은 재사용한다. 하나라도 빈 지표가 있으면 그 sample은 재평가한다.
+
 RAGAS run 실패:
 
 ```text
