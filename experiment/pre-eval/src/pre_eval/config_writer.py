@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .grid import RunSpec
-from .manifest import file_record, write_json
+from .manifest import file_record, read_json, write_json
 from .paths import RunPaths, paths_for_run
 
 
@@ -49,6 +49,7 @@ def write_run_configs(project_root: Path, run: RunSpec, run_paths: RunPaths) -> 
 def write_run_manifest(project_root: Path, run: RunSpec, run_paths: RunPaths) -> None:
     model_template_path = project_root / "configs" / "model.yaml"
     retrieval_template_path = _retrieval_template_path(project_root, run)
+    existing = read_json(run_paths.run_manifest_path) if run_paths.run_manifest_path.exists() else {}
     manifest = {
         "status": "prepared",
         "dataset": run.dataset,
@@ -76,6 +77,8 @@ def write_run_manifest(project_root: Path, run: RunSpec, run_paths: RunPaths) ->
             "retrieval_config": _repo_file_record(project_root, run_paths.retrieval_config_path),
         },
     }
+    if isinstance(existing.get("ragas"), dict):
+        manifest["ragas"] = existing["ragas"]
     write_json(run_paths.run_manifest_path, manifest)
 
 

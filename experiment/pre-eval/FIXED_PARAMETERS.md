@@ -21,7 +21,8 @@ limit: 50
 datasets:
   - scifact_full
   - nq_subset
-ragas_judge_model: gpt-5.5
+ragas_judge_model: gpt-5-mini
+ragas_embedding_model: text-embedding-3-large
 ```
 
 주의: 이 문서의 값은 보편적인 최적값이 아니라, 본 실험에서 탐색 축을 줄이기 위한 방어 가능한 고정값이다. 성능 최적값으로 주장하는 대상은 `chunk_size`, retrieval `top_k`뿐이다.
@@ -51,7 +52,8 @@ ragas_judge_model: gpt-5.5
 | Generator | `repetition_penalty_last_n` | 64 | 짧은 응답에서 과도한 반복만 완화 |
 | Prompt | prompt template | dataset별 고정 | SciFact와 NQ의 answer format 차이를 반영 |
 | RAGAS | question generation | 사용하지 않음 | BEIR 원본 query를 사용하고 RAGAS는 평가만 수행 |
-| RAGAS | judge model | OpenAI `gpt-5.5` | 사용자가 선택한 judge model |
+| RAGAS | judge model | OpenAI `gpt-5-mini` | 비용을 낮추되 같은 judge setting으로 전체 grid를 재평가 |
+| RAGAS | embedding model | OpenAI `text-embedding-3-large` | 평가자 측 embedding 품질을 높이고, C++ 검색용 local embedding과 분리 |
 | Reporting | weighted score | 사용하지 않음 | RAGAS 4개 지표와 실행 시간 메타데이터를 분리해서 해석 |
 
 ## Dataset 고정
@@ -212,7 +214,8 @@ reference는 C++ `rag_query` batch export가 생성하는 qrels positive 문서�
 ragas:
   question_generation: false
   provider: openai
-  judge_model: gpt-5.5
+  judge_model: gpt-5-mini
+  embedding_model: text-embedding-3-large
   reasoning_effort: low
   metrics:
     - faithfulness
@@ -290,7 +293,8 @@ retrieval_config_sha256: string
 ragas_version: string
 openai_sdk_version: string
 ragas_provider: openai
-ragas_model: gpt-5.5
+ragas_model: gpt-5-mini
+ragas_embedding_model: text-embedding-3-large
 ragas_reasoning_effort_requested: low
 ragas_reasoning_effort_applied: string | null
 ```

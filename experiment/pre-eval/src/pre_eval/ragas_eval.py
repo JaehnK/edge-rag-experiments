@@ -17,8 +17,8 @@ from .manifest import file_record, read_json, write_json
 from .metrics import RAGAS_SCORE_COLUMNS, TRACE_COLUMNS, prediction_metadata, summarize_scores
 
 
-DEFAULT_RAGAS_MODEL = "gpt-5.5"
-DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small"
+DEFAULT_RAGAS_MODEL = "gpt-5-mini"
+DEFAULT_EMBEDDING_MODEL = "text-embedding-3-large"
 DEFAULT_REASONING_EFFORT = "low"
 RAGAS_BATCH_SIZE = 5
 RAGAS_MAX_WORKERS = 2
@@ -86,6 +86,7 @@ def evaluate_ragas_run(project_root: Path, item: PreparedRun, force: bool) -> Ra
         partial_summary = summarize_scores(partial_rows)
         _write_scores_csv(paths.ragas_scores_path, partial_rows)
         _write_mean_csv(paths.ragas_mean_score_path, item, partial_summary)
+        _write_ragas_progress_manifest(project_root, item, partial_summary)
 
     score_rows = _ordered_score_rows(prediction_rows, score_rows_by_sample_id)
     summary = summarize_scores(score_rows)
@@ -115,20 +116,18 @@ def _run_ragas(prediction_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         warnings.simplefilter("ignore", DeprecationWarning)
         from ragas.metrics import Faithfulness, LLMContextPrecisionWithReference, LLMContextRecall, ResponseRelevancy
 
-    model = os.getenv("RAGAS_MODEL", DEFAULT_RAGAS_MODEL)
-    embedding_model = os.getenv("RAGAS_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
-    reasoning_effort = os.getenv("RAGAS_REASONING_EFFORT", DEFAULT_REASONING_EFFORT)
+    settings = _ragas_settings()
     llm = LangchainLLMWrapper(
         ChatOpenAI(
-            model=model,
+            model=settings["model"],
             max_retries=RAGAS_MAX_RETRIES,
-            reasoning_effort=reasoning_effort,
+            reasoning_effort=settings["reasoning_effort_requested"],
             timeout=RAGAS_TIMEOUT_SECONDS,
         ),
         bypass_temperature=True,
         bypass_n=True,
     )
-    embeddings = OpenAIEmbeddings(model=embedding_model)
+    embeddings = OpenAIEmbeddings(model=settings["embedding_model"])
     run_config = RunConfig(
         timeout=RAGAS_TIMEOUT_SECONDS,
         max_retries=RAGAS_MAX_RETRIES,
@@ -204,6 +203,8 @@ def _load_reusable_score_rows(item: PreparedRun, prediction_rows: list[dict[str,
         return {}
     if paths.ragas_scores_path.stat().st_mtime_ns < paths.predictions_path.stat().st_mtime_ns:
         return {}
+    if not _ragas_manifest_matches_current_settings(item):
+        return {}
 
     prediction_sample_ids = {_sample_id(row) for row in prediction_rows}
     reusable_rows: dict[str, dict[str, Any]] = {}
@@ -270,27 +271,38 @@ def _write_ragas_success_manifest(project_root: Path, item: PreparedRun, summary
     artifacts["ragas_scores"] = _repo_file_record(project_root, item.paths.ragas_scores_path)
     artifacts["ragas_mean_score"] = _repo_file_record(project_root, item.paths.ragas_mean_score_path)
     manifest["status"] = "ok" if int(summary["ragas_error_count"]) == 0 else "partial_ok"
-    manifest["ragas"] = {
-        "provider": "openai",
-        "model": os.getenv("RAGAS_MODEL", DEFAULT_RAGAS_MODEL),
-        "embedding_model": os.getenv("RAGAS_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL),
+    manifest["ragas"] = _ragas_manifest(project_root, item, summary)
+    write_json(item.paths.run_manifest_path, manifest)
+
+
+def _write_ragas_progress_manifest(project_root: Path, item: PreparedRun, summary: dict[str, Any]) -> None:
+    manifest = read_json(item.paths.run_manifest_path) if item.paths.run_manifest_path.exists() else {}
+    artifacts = manifest.setdefault("artifacts", {})
+    artifacts["ragas_scores"] = _repo_file_record(project_root, item.paths.ragas_scores_path)
+    artifacts["ragas_mean_score"] = _repo_file_record(project_root, item.paths.ragas_mean_score_path)
+    manifest["status"] = "ragas_running"
+    manifest["ragas"] = _ragas_manifest(project_root, item, summary)
+    write_json(item.paths.run_manifest_path, manifest)
+
+
+def _ragas_manifest(project_root: Path, item: PreparedRun, summary: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **_ragas_settings(),
         "ragas_version": _package_version("ragas"),
         "openai_version": _package_version("openai"),
         "scores_path": _repo_relative(project_root, item.paths.ragas_scores_path),
         "mean_score_path": _repo_relative(project_root, item.paths.ragas_mean_score_path),
-        "reasoning_effort_requested": os.getenv("RAGAS_REASONING_EFFORT", DEFAULT_REASONING_EFFORT),
         "reasoning_effort_applied": True,
         "batch_size": RAGAS_BATCH_SIZE,
         "max_workers": RAGAS_MAX_WORKERS,
         "timeout_seconds": RAGAS_TIMEOUT_SECONDS,
         "max_retries": RAGAS_MAX_RETRIES,
         "max_wait_seconds": RAGAS_MAX_WAIT_SECONDS,
-        "resume_policy": "reuse_complete_sample_rows",
+        "resume_policy": "reuse_complete_sample_rows_when_ragas_settings_match",
         "rows": summary["rows"],
         "error_count": summary["ragas_error_count"],
         "error_rate": summary["ragas_error_rate"],
     }
-    write_json(item.paths.run_manifest_path, manifest)
 
 
 def _write_ragas_failure(item: PreparedRun, message: str, summary: dict[str, Any]) -> None:
@@ -350,6 +362,24 @@ def _score_value(record: dict[str, Any], column: str) -> float | None:
 
 def _score_row_complete(row: dict[str, Any]) -> bool:
     return all(_clean_number(row.get(column)) is not None for column in RAGAS_SCORE_COLUMNS)
+
+
+def _ragas_settings() -> dict[str, str]:
+    return {
+        "provider": "openai",
+        "model": os.getenv("RAGAS_MODEL", DEFAULT_RAGAS_MODEL),
+        "embedding_model": os.getenv("RAGAS_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL),
+        "reasoning_effort_requested": os.getenv("RAGAS_REASONING_EFFORT", DEFAULT_REASONING_EFFORT),
+    }
+
+
+def _ragas_manifest_matches_current_settings(item: PreparedRun) -> bool:
+    if not item.paths.run_manifest_path.exists():
+        return False
+    ragas = read_json(item.paths.run_manifest_path).get("ragas")
+    if not isinstance(ragas, dict):
+        return False
+    return all(ragas.get(key) == value for key, value in _ragas_settings().items())
 
 
 def _sample_id(row: dict[str, Any]) -> str:

@@ -17,7 +17,8 @@ fixed_parameters:
   chunk_overlap: 32
   limit: 50
   ragas_provider: openai
-  ragas_model: gpt-5.5
+  ragas_model: gpt-5-mini
+  ragas_embedding_model: text-embedding-3-large
   ranking_score: none
 ```
 

@@ -16,7 +16,8 @@ chunk_overlap: 32
 retrieval_top_k: [3, 5, 10]
 limit: 50
 ragas_provider: openai
-ragas_model: gpt-5.5
+ragas_model: gpt-5-mini
+ragas_embedding_model: text-embedding-3-large
 ranking_score: none
 ```
 
@@ -284,12 +285,12 @@ ragas_max_workers: 2
 ragas_timeout_seconds: 600
 ragas_max_retries: 6
 ragas_max_wait_seconds: 120
-ragas_resume_policy: reuse_complete_sample_rows
+ragas_resume_policy: reuse_complete_sample_rows_when_ragas_settings_match
 ```
 
 RAGAS는 run 전체 50 samples를 한 번에 평가하지 않고 `ragas_batch_size` 단위로 나누어 평가한다. 각 batch가 끝날 때마다 `ragas_scores.csv`와 `ragas_mean_score.csv`를 갱신한다.
 
-재시작 시 `ragas_scores.csv`가 현재 `predictions.jsonl`보다 최신이고, sample row의 RAGAS 4개 지표가 모두 존재하면 해당 sample은 재사용한다. 하나라도 빈 지표가 있으면 그 sample은 재평가한다.
+재시작 시 `ragas_scores.csv`가 현재 `predictions.jsonl`보다 최신이고, run manifest의 RAGAS provider/model/embedding/reasoning effort가 현재 설정과 같으며, sample row의 RAGAS 4개 지표가 모두 존재하면 해당 sample은 재사용한다. 하나라도 빈 지표가 있거나 RAGAS 설정이 다르면 그 sample은 재평가한다.
 
 RAGAS run 실패:
 
@@ -421,7 +422,7 @@ run config path/sha256
 model path/sha256 when feasible
 ragas version
 openai sdk version
-ragas provider/model/reasoning effort
+ragas provider/model/embedding/reasoning effort
 command argv
 start_time/end_time/elapsed_ms
 ```
