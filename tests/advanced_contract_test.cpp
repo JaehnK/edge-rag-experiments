@@ -3,9 +3,11 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "advanced_mode.hpp"
 #include "query_request_io.hpp"
+#include "sentence_window.hpp"
 
 namespace {
 
@@ -84,6 +86,39 @@ void testRequestRejectsInvalidAdvancedMode() {
   require(threw, "invalid advanced request field must throw");
 }
 
+std::vector<rag::Chunk> sampleChunks() {
+  return {
+      rag::Chunk{0, 0, "doc-1", "chunk zero"},
+      rag::Chunk{1, 1, "doc-1", "chunk one"},
+      rag::Chunk{2, 2, "doc-1", "chunk two"},
+      rag::Chunk{3, 0, "doc-2", "other doc"},
+  };
+}
+
+void testSentenceWindowExpansion() {
+  const std::vector<rag::Chunk> chunks = sampleChunks();
+  rag::RetrievedChunk hit;
+  hit.chunk = chunks[1];
+  hit.score = 0.9F;
+
+  const std::vector<rag::RetrievedChunk> expanded = rag::expandSentenceWindow({hit}, chunks, 1);
+  require(expanded.size() == 1, "sentence window must preserve hit count");
+  require(expanded.front().chunk.doc_id == "doc-1", "sentence window must preserve hit doc_id");
+  require(expanded.front().chunk.text == "chunk zero\n\nchunk one\n\nchunk two", "sentence window text mismatch");
+}
+
+void testSentenceWindowLegacyFallback() {
+  rag::RetrievedChunk hit;
+  hit.chunk.chunk_id = 9;
+  hit.chunk.doc_chunk_index = -1;
+  hit.chunk.doc_id = "legacy-doc";
+  hit.chunk.text = "legacy text";
+
+  const std::vector<rag::RetrievedChunk> expanded = rag::expandSentenceWindow({hit}, sampleChunks(), 1);
+  require(expanded.size() == 1, "legacy fallback must preserve hit count");
+  require(expanded.front().chunk.text == "legacy text", "legacy fallback must preserve text");
+}
+
 }  // namespace
 
 int main() {
@@ -91,5 +126,7 @@ int main() {
   testRequestDefaultAdvancedMode();
   testRequestAdvancedMode();
   testRequestRejectsInvalidAdvancedMode();
+  testSentenceWindowExpansion();
+  testSentenceWindowLegacyFallback();
   return 0;
 }

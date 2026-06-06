@@ -119,7 +119,8 @@ if(BUILD_RAG_TESTS)
   add_executable(rag_contract_tests
     tests/advanced_contract_test.cpp
     src/advanced_mode.cpp
-    src/query_request_io.cpp)
+    src/query_request_io.cpp
+    src/sentence_window.cpp)
   target_include_directories(rag_contract_tests PRIVATE
     "${CMAKE_SOURCE_DIR}/include"
     "${LLAMA_CPP_ROOT}/vendor")
