@@ -40,4 +40,8 @@ std::vector<RetrievedChunk> Retriever::retrieve(const std::string& query, const 
   return out;
 }
 
+const std::vector<Chunk>& Retriever::chunks() const {
+  return chunks_;
+}
+
 }  // namespace rag

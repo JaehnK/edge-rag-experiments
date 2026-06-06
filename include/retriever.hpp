@@ -14,6 +14,7 @@ class Retriever {
   Retriever(const EmbeddingModel& embedding_model, FaissIndex index, std::vector<Chunk> chunks);
 
   std::vector<RetrievedChunk> retrieve(const std::string& query, int top_k) const;
+  const std::vector<Chunk>& chunks() const;
 
  private:
   const EmbeddingModel* embedding_model_;
