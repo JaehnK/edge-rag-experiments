@@ -51,6 +51,7 @@ std::vector<Chunk> TextChunker::chunkDocuments(const std::vector<Document>& docu
       continue;
     }
 
+    int doc_chunk_index = 0;
     for (size_t start = 0; start < words.size(); start += static_cast<size_t>(step)) {
       const size_t end = std::min(start + static_cast<size_t>(chunk_size_), words.size());
       if (end <= start) {
@@ -59,6 +60,7 @@ std::vector<Chunk> TextChunker::chunkDocuments(const std::vector<Document>& docu
 
       Chunk chunk;
       chunk.chunk_id = next_id++;
+      chunk.doc_chunk_index = doc_chunk_index++;
       chunk.doc_id = doc.id;
       chunk.text = joinWords(words, start, end);
       chunks.push_back(std::move(chunk));

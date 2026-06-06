@@ -485,10 +485,13 @@ chunk store row:
 ```json
 {
   "chunk_id": 0,
+  "doc_chunk_index": 0,
   "doc_id": "31715818",
   "text": "..."
 }
 ```
+
+`doc_chunk_index`는 같은 `doc_id` 안에서 chunk의 순서를 나타낸다. 기존 chunk store처럼 이 필드가 없으면 query loader는 `-1`로 처리한다.
 
 ## 자동화 처리
 

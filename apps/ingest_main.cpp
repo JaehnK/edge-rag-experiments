@@ -38,6 +38,7 @@ std::vector<rag::Chunk> saveChunkStore(const std::vector<rag::Chunk>& chunks, co
   for (const auto& chunk : chunks) {
     nlohmann::json j;
     j["chunk_id"] = chunk.chunk_id;
+    j["doc_chunk_index"] = chunk.doc_chunk_index;
     j["doc_id"] = chunk.doc_id;
     j["text"] = chunk.text;
     out << j.dump() << '\n';
