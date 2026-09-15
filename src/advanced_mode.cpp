@@ -51,6 +51,22 @@ std::string advancedModeToString(const AdvancedMode mode) {
   throw std::runtime_error("Unknown advanced mode enum value.");
 }
 
+bool advancedModeUsesGenerator(const AdvancedMode mode) {
+  switch (mode) {
+    case AdvancedMode::QueryRewrite:
+    case AdvancedMode::Hyde:
+    case AdvancedMode::ContextualCompression:
+      return true;
+    case AdvancedMode::None:
+    case AdvancedMode::Rerank:
+    case AdvancedMode::Mmr:
+    case AdvancedMode::SentenceWindow:
+      return false;
+  }
+
+  throw std::runtime_error("Unknown advanced mode enum value.");
+}
+
 std::string techniqueEffectToString(const TechniqueEffect effect) {
   switch (effect) {
     case TechniqueEffect::NotApplicable:

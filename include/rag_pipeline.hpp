@@ -24,9 +24,11 @@ struct ContextOverride {
 
 class RagPipeline {
  public:
+  // `generator` may be null for a retrieval-only run of a mode that never calls
+  // it (see advancedModeUsesGenerator); run() throws if a mode needs one.
   RagPipeline(const Retriever& retriever,
               const PromptBuilder& prompt_builder,
-              const Generator& generator,
+              const Generator* generator,
               int top_k,
               int rerank_candidate_k,
               const BgeReranker* bge_reranker = nullptr,
@@ -44,10 +46,15 @@ class RagPipeline {
   // `context` selects the floor (closed_book) / ceiling (oracle) baselines
   // described in docs/measurement_plan.md. Both skip retrieval, and with it the
   // transforms that exist only to change what retrieval returns.
+  // `retrieval_only` skips the final answer and nothing else: query_rewrite,
+  // hyde and contextual_compression still run their auxiliary generations
+  // because for those modes that *is* the retrieval step. What it saves is the
+  // one call whose output no retrieval metric reads.
   RagResult run(const std::string& query,
                 AdvancedMode advanced = AdvancedMode::None,
                 const TokenCallback& on_token = nullptr,
-                const ContextOverride& context = {}) const;
+                const ContextOverride& context = {},
+                bool retrieval_only = false) const;
 
  private:
   const Retriever* retriever_;

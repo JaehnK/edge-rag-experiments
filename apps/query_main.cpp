@@ -46,7 +46,7 @@ void printUsage() {
   std::cout << "Usage: rag_query [--model_config path] [--retrieval_config path] --request_json path\n";
   std::cout << "       rag_query [--model_config path] [--retrieval_config path] [--advanced mode] --question \"...\"\n";
   std::cout << "       rag_query --dataset name --split name --questions path --qrels path --corpus path "
-               "--output_jsonl path [--advanced mode] [--limit N]\n";
+               "--output_jsonl path [--advanced mode] [--limit N] [--retrieval_only]\n";
 }
 
 std::string buildSentenceStorePath(const std::string& chunk_store_path) {
@@ -169,6 +169,8 @@ QueryCliOptions parseQueryCliOptions(int argc, char** argv) {
       }
       options.beir_export.limit = std::stoi(argv[++i]);
       options.limit_provided = true;
+    } else if (arg == "--retrieval_only") {
+      options.beir_export.retrieval_only = true;
     } else if (arg == "--stream") {
       options.stream = true;
     } else if (arg == "--help" || arg == "-h") {
@@ -222,6 +224,9 @@ void validateQueryCliOptions(const QueryCliOptions& options) {
   // nothing, so a caller who passed it got a different run than they asked for.
   if (options.limit_provided) {
     throw std::runtime_error("--limit only applies to batch JSONL mode (requires --output_jsonl).");
+  }
+  if (options.beir_export.retrieval_only) {
+    throw std::runtime_error("--retrieval_only only applies to batch JSONL mode (requires --output_jsonl).");
   }
   if (options.question_provided && !options.request_json_path.empty()) {
     throw std::runtime_error("Use either --question or --request_json, not both.");
@@ -318,7 +323,18 @@ int main(int argc, char** argv) {
     rag::EmbeddingModel embedding_model(model_cfg.onnx_model_path, model_cfg.tokenizer_json_path);
     rag::Retriever retriever(embedding_model, std::move(index), std::move(chunks));
     rag::PromptBuilder prompt_builder(retrieval_cfg.prompt);
-    rag::Generator generator(model_cfg);
+    // Retrieval-only rows of a mode that never calls the generator can skip
+    // loading the GGUF altogether — that load is most of the startup cost and
+    // the whole reason a retrieval-metric pass used to take hours.
+    const bool retrieval_only = batch_mode && cli.beir_export.retrieval_only;
+    const bool load_generator =
+        !retrieval_only || rag::advancedModeUsesGenerator(cli.beir_export.advanced);
+    std::unique_ptr<rag::Generator> generator;
+    if (load_generator) {
+      generator = std::make_unique<rag::Generator>(model_cfg);
+    } else {
+      std::cerr << "[trace] generator_skipped=1 (retrieval_only, mode never calls it)\n";
+    }
     // Guard: sentence_window silently degrades to a no-op (raw chunks) when the
     // sentence store is missing/empty, e.g. an index built before sentence
     // metadata existed. Surface it loudly so a stale index isn't mistaken for a
@@ -357,7 +373,7 @@ int main(int argc, char** argv) {
     }
     rag::RagPipeline pipeline(retriever,
                               prompt_builder,
-                              generator,
+                              generator.get(),
                               retrieval_cfg.top_k,
                               retrieval_cfg.rerank_candidate_k,
                               bge_reranker.get(),

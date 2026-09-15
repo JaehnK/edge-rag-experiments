@@ -64,6 +64,11 @@ struct RagResult {
   int aux_prompt_tokens = 0;
   int aux_output_tokens = 0;
   bool prompt_truncated = false;
+  // True when the final answer was deliberately not generated. Retrieval
+  // metrics need nothing past the contexts, and a row with an empty answer
+  // must be distinguishable from one where generation ran and produced
+  // nothing.
+  bool generation_skipped = false;
   int64_t query_transform_ms = 0;
   int64_t retrieve_ms = 0;
   int64_t rerank_ms = 0;

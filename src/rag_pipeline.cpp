@@ -48,7 +48,7 @@ std::vector<float> meanEmbedding(const Retriever& retriever,
 
 RagPipeline::RagPipeline(const Retriever& retriever,
                          const PromptBuilder& prompt_builder,
-                         const Generator& generator,
+                         const Generator* generator,
                          const int top_k,
                          const int rerank_candidate_k,
                          const BgeReranker* bge_reranker,
@@ -59,7 +59,7 @@ RagPipeline::RagPipeline(const Retriever& retriever,
                          MmrConfig mmr)
     : retriever_(&retriever),
       prompt_builder_(&prompt_builder),
-      generator_(&generator),
+      generator_(generator),
       bge_reranker_(bge_reranker),
       top_k_(std::max(1, top_k)),
       rerank_candidate_k_(std::max(std::max(1, top_k), rerank_candidate_k)),
@@ -75,8 +75,17 @@ RagPipeline::RagPipeline(const Retriever& retriever,
 RagResult RagPipeline::run(const std::string& query,
                            const AdvancedMode advanced,
                            const TokenCallback& on_token,
-                           const ContextOverride& context_override) const {
+                           const ContextOverride& context_override,
+                           const bool retrieval_only) const {
   const auto total_start = std::chrono::steady_clock::now();
+
+  // Fail before any work rather than mid-pipeline: a null generator is only
+  // legal when nothing on this path will call it.
+  const bool needs_generator = !retrieval_only || advancedModeUsesGenerator(advanced);
+  if (needs_generator && !generator_) {
+    throw std::runtime_error("RagPipeline: mode '" + advancedModeToString(advanced) +
+                             "' needs a generator but none was loaded.");
+  }
 
   // closed_book and oracle both bypass retrieval, so query_rewrite, hyde and
   // rerank have nothing to act on. They are reported not_applicable rather than
@@ -263,9 +272,16 @@ RagResult RagPipeline::run(const std::string& query,
   const auto prompt_build_end = std::chrono::steady_clock::now();
 
   const auto generate_start = std::chrono::steady_clock::now();
-  const GenerationTrace generation_trace =
-      on_token ? generator_->generateWithTrace(prompt_body, on_token)
-               : generator_->generateWithTrace(prompt_body);
+  GenerationTrace generation_trace;
+  if (retrieval_only) {
+    // The prompt is still built and recorded so the row shows exactly what the
+    // generator would have seen; only the call itself is skipped.
+    generation_trace.prompt_body = prompt_body;
+    generation_trace.final_prompt = prompt_body;
+  } else {
+    generation_trace = on_token ? generator_->generateWithTrace(prompt_body, on_token)
+                                : generator_->generateWithTrace(prompt_body);
+  }
   const auto generate_end = std::chrono::steady_clock::now();
 
   RagResult result;
@@ -283,6 +299,7 @@ RagResult RagPipeline::run(const std::string& query,
   result.aux_prompt_tokens = aux_prompt_tokens;
   result.aux_output_tokens = aux_output_tokens;
   result.prompt_truncated = generation_trace.prompt_truncated;
+  result.generation_skipped = retrieval_only;
   // Round to milliseconds once, from a microsecond measurement. Truncating each
   // stage with duration_cast<milliseconds> floored every sub-millisecond stage to
   // 0 and made the stage sum fall short of total for no real reason.

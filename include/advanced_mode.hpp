@@ -17,6 +17,13 @@ enum class AdvancedMode {
 AdvancedMode advancedModeFromString(const std::string& value);
 std::string advancedModeToString(AdvancedMode mode);
 
+// Does this mode reach the generator to do its own work, before the final
+// answer? This is the split the hypothesis is built on (research_proposal
+// §2.2): query_rewrite (1 call), hyde (N), contextual_compression (top_k) do;
+// rerank and mmr do not. A retrieval-only run can skip loading the GGUF
+// entirely for the modes that return false.
+bool advancedModeUsesGenerator(AdvancedMode mode);
+
 // Did the mode's transform actually change anything on this query?
 //
 // `transform_used_fallback` only reports the defensive path — empty or otherwise

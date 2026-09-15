@@ -403,9 +403,13 @@ size_t exportBeirPredictionsJsonl(const RagPipeline& pipeline,
     // multi-hour batch: skip it with a warning, record it in the manifest, and
     // keep going. Downstream sees the skip via rows_skipped/skipped_sample_ids.
     try {
-      const RagResult result = pipeline.run(query_it->second, options.advanced);
+      const RagResult result =
+          pipeline.run(query_it->second, options.advanced, nullptr, {}, options.retrieval_only);
       const double memory_mb = query::getResidentMemoryMb();
-      if (isBlank(result.answer)) {
+      // An empty answer means the generator failed — unless nothing was asked
+      // of it. A retrieval-only row has no answer by design and must not be
+      // skipped as broken.
+      if (!result.generation_skipped && isBlank(result.answer)) {
         throw std::runtime_error("empty generated response");
       }
 

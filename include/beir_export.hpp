@@ -19,6 +19,7 @@ struct BeirExportOptions {
   std::string output_jsonl_path;
   AdvancedMode advanced = AdvancedMode::None;
   int limit = -1;
+  bool retrieval_only = false;
 };
 
 std::string buildBeirManifestJsonPath(const std::string& output_jsonl_path);
