@@ -7,6 +7,10 @@ EMBEDDING_REPO="${EMBEDDING_REPO:-sentence-transformers/all-MiniLM-L6-v2}"
 # Pinned default for reproducible setup across fresh clones.
 PINNED_EMBEDDING_REVISION="5641a7880f40ebf4035d05e60c5f9b7a9c272c84"
 EMBEDDING_REVISION="${EMBEDDING_REVISION:-${PINNED_EMBEDDING_REVISION}}"
+# all-MiniLM-L6-v2 는 임의 선택이 아니다. MiniRAG(arXiv:2501.06713)가 SLM 조합
+# 실험에 쓴 임베더이며, 같은 선행 연구의 설정을 따른다 — 통제 변수를 우리 데이터에
+# 맞춰 고르면 기법 튜닝보다 나쁜 개입이 된다(docs/research_proposal.md §6.2, §6.4).
+# 최대 입력 256토큰이라는 제약이 청킹을 부르고, 청킹이 다시 MaxP 집계를 부른다.
 EMBEDDING_MODEL_FILE="${EMBEDDING_MODEL_FILE:-onnx/model.onnx}"
 EMBEDDING_TOKENIZER_FILE="${EMBEDDING_TOKENIZER_FILE:-tokenizer.json}"
 
