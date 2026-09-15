@@ -17,6 +17,9 @@ AdvancedMode advancedModeFromString(const std::string& value) {
   if (value == "rerank") {
     return AdvancedMode::Rerank;
   }
+  if (value == "mmr") {
+    return AdvancedMode::Mmr;
+  }
   if (value == "sentence_window") {
     return AdvancedMode::SentenceWindow;
   }
@@ -37,6 +40,8 @@ std::string advancedModeToString(const AdvancedMode mode) {
       return "hyde";
     case AdvancedMode::Rerank:
       return "rerank";
+    case AdvancedMode::Mmr:
+      return "mmr";
     case AdvancedMode::SentenceWindow:
       return "sentence_window";
     case AdvancedMode::ContextualCompression:

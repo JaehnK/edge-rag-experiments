@@ -9,6 +9,7 @@ enum class AdvancedMode {
   QueryRewrite,
   Hyde,
   Rerank,
+  Mmr,
   SentenceWindow,
   ContextualCompression,
 };

@@ -11,6 +11,7 @@
 #include "bge_reranker.hpp"
 #include "contextual_compressor.hpp"
 #include "hyde_transformer.hpp"
+#include "mmr.hpp"
 #include "reranker.hpp"
 #include "sentence_window.hpp"
 #include "technique_effect.hpp"
@@ -54,7 +55,8 @@ RagPipeline::RagPipeline(const Retriever& retriever,
                          std::vector<DocumentSentence> sentences,
                          const int sentence_window_size,
                          HydeConfig hyde,
-                         std::string hyde_prompt_template)
+                         std::string hyde_prompt_template,
+                         MmrConfig mmr)
     : retriever_(&retriever),
       prompt_builder_(&prompt_builder),
       generator_(&generator),
@@ -64,6 +66,7 @@ RagPipeline::RagPipeline(const Retriever& retriever,
       sentence_window_size_(std::max(0, sentence_window_size)),
       hyde_(hyde),
       hyde_prompt_template_(std::move(hyde_prompt_template)),
+      mmr_(mmr),
       sentences_(std::move(sentences)),
       // Built once here rather than per query: a per-call scan of the whole
       // sentence store made context_transform_ms measure the scan, not the mode.
@@ -140,13 +143,23 @@ RagResult RagPipeline::run(const std::string& query,
 
   const auto retrieve_start = std::chrono::steady_clock::now();
   std::vector<RetrievedChunk> contexts;
+  // Kept because MMR scores candidates against whatever vector the search
+  // actually used, which for HyDE is the mean of the drafts and the query
+  // rather than the query itself.
+  std::vector<float> search_embedding;
   if (retrieval_active) {
-    const int retrieve_k = advanced == AdvancedMode::Rerank ? rerank_candidate_k_ : top_k_;
-    if (!hyde_documents.empty()) {
-      contexts = retriever_->retrieveByVector(meanEmbedding(*retriever_, query, hyde_documents), retrieve_k);
-    } else {
-      contexts = retriever_->retrieve(retrieval_query, retrieve_k);
+    int retrieve_k = top_k_;
+    if (advanced == AdvancedMode::Rerank) {
+      retrieve_k = rerank_candidate_k_;
+    } else if (advanced == AdvancedMode::Mmr) {
+      retrieve_k = std::max(top_k_, mmr_.fetch_k);
     }
+    if (!hyde_documents.empty()) {
+      search_embedding = meanEmbedding(*retriever_, query, hyde_documents);
+    } else {
+      search_embedding = retriever_->embed(retrieval_query);
+    }
+    contexts = retriever_->retrieveByVector(search_embedding, retrieve_k);
   } else if (context_override.source == ContextSource::Oracle) {
     contexts.reserve(context_override.oracle_contexts.size());
     for (const auto& oracle : context_override.oracle_contexts) {
@@ -177,6 +190,25 @@ RagResult RagPipeline::run(const std::string& query,
       contexts = rerankByLexicalOverlap(query, contexts, top_k_);
       reranker_backend = "lexical";
     }
+    technique_effect = classifyContextTransform(false, retrieval_order_top_k, contexts);
+  } else if (retrieval_active && advanced == AdvancedMode::Mmr) {
+    // Same shape as the rerank branch above, and timed into the same bucket:
+    // both re-select top_k out of a wider candidate pool, so putting MMR's cost
+    // anywhere else would make the two techniques' latencies incomparable.
+    std::vector<RetrievedChunk> retrieval_order_top_k(
+        contexts.begin(),
+        contexts.begin() + std::min(contexts.size(), static_cast<size_t>(top_k_)));
+
+    std::vector<std::vector<float>> candidate_embeddings;
+    candidate_embeddings.reserve(contexts.size());
+    for (const auto& candidate : contexts) {
+      candidate_embeddings.push_back(retriever_->chunkEmbedding(candidate.chunk.chunk_id));
+    }
+
+    contexts = selectByMmr(search_embedding, contexts, candidate_embeddings, mmr_.lambda, top_k_);
+    // A candidate pool with no near-duplicates leaves the penalty term inert and
+    // MMR hands back the retrieval order — a no-op, not a failure, and one that
+    // must not be averaged in as if the technique had done something (§4.2).
     technique_effect = classifyContextTransform(false, retrieval_order_top_k, contexts);
   }
   const auto rerank_end = std::chrono::steady_clock::now();

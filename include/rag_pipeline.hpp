@@ -33,7 +33,8 @@ class RagPipeline {
               std::vector<DocumentSentence> sentences = {},
               int sentence_window_size = 1,
               HydeConfig hyde = {},
-              std::string hyde_prompt_template = "");
+              std::string hyde_prompt_template = "",
+              MmrConfig mmr = {});
 
   // on_token, when set, streams the final answer generation token-by-token.
   // Advanced-mode transform generations (HyDE, query rewrite, etc.) are never
@@ -58,6 +59,7 @@ class RagPipeline {
   int sentence_window_size_;
   HydeConfig hyde_;
   std::string hyde_prompt_template_;
+  MmrConfig mmr_;
   // Owns the sentence store; sentence_index_ points into it, so the vector must
   // outlive the index and must not be reallocated after construction.
   std::vector<DocumentSentence> sentences_;

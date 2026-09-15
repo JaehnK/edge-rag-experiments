@@ -127,6 +127,14 @@ RetrievalConfig ConfigLoader::loadRetrievalConfig(const std::string& path) {
   }
   cfg.top_k = readRequired<int>(root, "top_k");
   cfg.rerank_candidate_k = readOptional<int>(root, "rerank_candidate_k", cfg.top_k * 3);
+  // Default MMR's pool to the reranker's so the two techniques choose from the
+  // same candidates unless a config deliberately says otherwise (§6.4.2).
+  cfg.mmr.fetch_k = cfg.rerank_candidate_k;
+  if (root["mmr"]) {
+    const YAML::Node& mmr = root["mmr"];
+    cfg.mmr.lambda = readOptional<float>(mmr, "lambda", cfg.mmr.lambda);
+    cfg.mmr.fetch_k = std::max(1, readOptional<int>(mmr, "fetch_k", cfg.mmr.fetch_k));
+  }
   if (root["hyde"]) {
     const YAML::Node& hyde = root["hyde"];
     cfg.hyde.num_documents = std::max(1, readOptional<int>(hyde, "num_documents", cfg.hyde.num_documents));

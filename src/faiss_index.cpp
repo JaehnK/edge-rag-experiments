@@ -71,6 +71,19 @@ std::vector<std::pair<int64_t, float>> FaissIndex::search(const std::vector<floa
   return out;
 }
 
+std::vector<float> FaissIndex::reconstruct(const int64_t id) const {
+  if (!index_) {
+    throw std::runtime_error("FAISS index is empty; cannot reconstruct.");
+  }
+  if (id < 0 || id >= index_->ntotal) {
+    throw std::runtime_error("FAISS reconstruct id out of range.");
+  }
+
+  std::vector<float> out(static_cast<size_t>(index_->d));
+  index_->reconstruct(static_cast<faiss::idx_t>(id), out.data());
+  return out;
+}
+
 void FaissIndex::save(const std::string& path) const {
   if (!index_) {
     throw std::runtime_error("Cannot save empty FAISS index.");

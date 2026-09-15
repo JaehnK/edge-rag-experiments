@@ -364,7 +364,8 @@ int main(int argc, char** argv) {
                               std::move(sentences),
                               retrieval_cfg.sentence_window_size,
                               retrieval_cfg.hyde,
-                              hyde_prompt_template);
+                              hyde_prompt_template,
+                              retrieval_cfg.mmr);
     const int64_t model_load_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                                       std::chrono::steady_clock::now() - load_start)
                                       .count();

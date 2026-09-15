@@ -27,6 +27,20 @@ std::vector<float> Retriever::embed(const std::string& text) const {
   return embedding_model_->embed(text);
 }
 
+std::vector<float> Retriever::chunkEmbedding(const int64_t chunk_id) const {
+  if (chunk_id < 0 || chunk_id >= static_cast<int64_t>(chunks_.size())) {
+    throw std::runtime_error("chunkEmbedding: chunk_id out of range.");
+  }
+  // ingest embeds chunks in order and adds them to FAISS in that same order, so
+  // a chunk's position in chunks_ is its FAISS id. Assert it rather than trust
+  // it — if the two ever drift, MMR would silently score the wrong passages
+  // against each other and still return a plausible-looking selection.
+  if (chunks_[static_cast<size_t>(chunk_id)].chunk_id != chunk_id) {
+    throw std::runtime_error("chunkEmbedding: chunk store order does not match FAISS ids.");
+  }
+  return index_.reconstruct(chunk_id);
+}
+
 std::vector<RetrievedChunk> Retriever::retrieveByVector(const std::vector<float>& embedding,
                                                         const int top_k) const {
   if (top_k <= 0 || embedding.empty()) {

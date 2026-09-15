@@ -69,6 +69,15 @@ struct HydeConfig {
   int max_new_tokens = 512;
 };
 
+// MMR (Carbonell & Goldstein, SIGIR 1998). lambda 0.5 is the LangChain /
+// LlamaIndex default. fetch_k is 9 rather than LangChain's 20 so that MMR and
+// rerank pick from the same candidate pool — a wider pool would hand MMR an
+// advantage that is not the technique's (docs/research_proposal.md §6.4.2).
+struct MmrConfig {
+  float lambda = 0.5F;
+  int fetch_k = 9;
+};
+
 struct RerankerConfig {
   std::string backend;
   std::string model_path;
@@ -93,6 +102,7 @@ struct RetrievalConfig {
   RerankerConfig reranker;
   PromptConfig prompt;
   HydeConfig hyde;
+  MmrConfig mmr;
 };
 
 class ConfigLoader {

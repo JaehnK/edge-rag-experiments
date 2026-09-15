@@ -87,6 +87,7 @@ set(RAG_CORE_SOURCES
   src/embedding_model.cpp
   src/faiss_index.cpp
   src/retriever.cpp
+  src/mmr.cpp
   src/bge_reranker.cpp
   src/reranker.cpp
   src/sentence_window.cpp
@@ -167,7 +168,8 @@ if(BUILD_RAG_TESTS)
     src/text_chunker.cpp
     src/bert_basic_tokenizer.cpp
     src/query_request_io.cpp
-    src/reranker.cpp)
+    src/reranker.cpp
+    src/mmr.cpp)
   target_include_directories(rag_contract_tests PRIVATE
     "${CMAKE_SOURCE_DIR}/include"
     "${LLAMA_CPP_ROOT}/vendor")

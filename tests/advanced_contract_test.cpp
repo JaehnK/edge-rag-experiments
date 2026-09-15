@@ -10,6 +10,7 @@
 #include "bert_basic_tokenizer.hpp"
 #include "contextual_compressor.hpp"
 #include "hyde_transformer.hpp"
+#include "mmr.hpp"
 #include "query_request_io.hpp"
 #include "reranker.hpp"
 #include "sentence_window.hpp"
@@ -641,6 +642,120 @@ void testHydeTemplateWithoutPlaceholderIsRejected() {
   require(threw, "a template missing {query} must be rejected");
 }
 
+// ── MMR ──────────────────────────────────────────────────────────────────────
+
+rag::RetrievedChunk mmrChunk(const int64_t chunk_id, const std::string& doc_id, const float score) {
+  rag::RetrievedChunk chunk;
+  chunk.chunk.chunk_id = chunk_id;
+  chunk.chunk.doc_id = doc_id;
+  chunk.chunk.text = doc_id + "#" + std::to_string(chunk_id);
+  chunk.score = score;
+  return chunk;
+}
+
+void testMmrFirstPickIsTheTopHit() {
+  // Nothing is selected yet on the first pick, so the diversity term has no
+  // meaning and MMR must fall back to pure relevance. A lambda low enough to
+  // dominate any real penalty still cannot change the opening choice.
+  const std::vector<float> query{1.0F, 0.0F};
+  const std::vector<rag::RetrievedChunk> candidates{
+      mmrChunk(0, "a", 0.9F), mmrChunk(1, "b", 0.4F)};
+  const std::vector<std::vector<float>> embeddings{{1.0F, 0.0F}, {0.0F, 1.0F}};
+
+  const auto selected = rag::selectByMmr(query, candidates, embeddings, 0.01F, 1);
+  require(selected.size() == 1, "mmr must return top_k rows");
+  require(selected[0].chunk.chunk_id == 0, "mmr first pick must be the top retrieval hit");
+}
+
+void testMmrPushesAsideANearDuplicate() {
+  // Two chunks of the same abstract sit at ranks 1-2 and a different document
+  // at rank 3. This is the SciFact case from §6.2: 54% of abstracts split into
+  // several chunks, so plain top-3 can read one document twice.
+  // Unit vectors at 20 deg / 25 deg / -30 deg from the query. doc2 is slightly
+  // less relevant than doc1's second chunk (0.866 vs 0.906) but points away
+  // from what is already selected (0.643 vs 0.996), which is exactly the trade
+  // MMR is meant to make.
+  const std::vector<float> query{1.0F, 0.0F};
+  const std::vector<rag::RetrievedChunk> candidates{
+      mmrChunk(0, "doc1", 0.93969F), mmrChunk(1, "doc1", 0.90631F), mmrChunk(2, "doc2", 0.86603F)};
+  const std::vector<std::vector<float>> embeddings{
+      {0.93969F, 0.34202F}, {0.90631F, 0.42262F}, {0.86603F, -0.50000F}};
+
+  const auto selected = rag::selectByMmr(query, candidates, embeddings, 0.5F, 2);
+  require(selected.size() == 2, "mmr must return top_k rows");
+  require(selected[0].chunk.doc_id == "doc1", "mmr must keep the top hit");
+  require(selected[1].chunk.doc_id == "doc2",
+          "mmr must prefer a new document over a near-duplicate of the one already selected");
+}
+
+void testMmrLambdaOneReproducesRetrievalOrder() {
+  // lambda = 1 zeroes the penalty term, so MMR degenerates to plain ranking.
+  // This is the control that separates "the technique did nothing" from "the
+  // technique is wired wrong".
+  // Same pool as the near-duplicate test, where lambda 0.5 reorders it.
+  const std::vector<float> query{1.0F, 0.0F};
+  const std::vector<rag::RetrievedChunk> candidates{
+      mmrChunk(0, "doc1", 0.93969F), mmrChunk(1, "doc1", 0.90631F), mmrChunk(2, "doc2", 0.86603F)};
+  const std::vector<std::vector<float>> embeddings{
+      {0.93969F, 0.34202F}, {0.90631F, 0.42262F}, {0.86603F, -0.50000F}};
+
+  const auto selected = rag::selectByMmr(query, candidates, embeddings, 1.0F, 3);
+  require(selected.size() == 3, "mmr must return every candidate when top_k covers the pool");
+  require(selected[0].chunk.chunk_id == 0 && selected[1].chunk.chunk_id == 1 &&
+              selected[2].chunk.chunk_id == 2,
+          "lambda=1 must reproduce retrieval order");
+}
+
+void testMmrOrthogonalCandidatesAreANoOp() {
+  // No candidate resembles another, so the penalty never bites and MMR returns
+  // the retrieval order. classifyContextTransform must see that as a no-op —
+  // averaging it in as an applied transform would report the baseline as the
+  // technique (§4.2).
+  // Candidates are mutually orthogonal but each still has its own relevance, so
+  // the ordering is decided by real numbers rather than by a three-way tie.
+  const std::vector<float> query{0.80178F, 0.53452F, 0.26726F};
+  const std::vector<rag::RetrievedChunk> candidates{
+      mmrChunk(0, "a", 0.80178F), mmrChunk(1, "b", 0.53452F), mmrChunk(2, "c", 0.26726F)};
+  const std::vector<std::vector<float>> embeddings{
+      {1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}};
+
+  const std::vector<rag::RetrievedChunk> retrieval_order_top_k(candidates.begin(), candidates.begin() + 2);
+  const auto selected = rag::selectByMmr(query, candidates, embeddings, 0.5F, 2);
+  require(rag::classifyContextTransform(false, retrieval_order_top_k, selected) ==
+              rag::TechniqueEffect::NoOp,
+          "mmr over orthogonal candidates must classify as noop");
+}
+
+void testMmrTopKBeyondPoolReturnsEveryCandidate() {
+  const std::vector<float> query{1.0F, 0.0F};
+  const std::vector<rag::RetrievedChunk> candidates{mmrChunk(0, "a", 0.9F), mmrChunk(1, "b", 0.4F)};
+  const std::vector<std::vector<float>> embeddings{{1.0F, 0.0F}, {0.0F, 1.0F}};
+
+  const auto selected = rag::selectByMmr(query, candidates, embeddings, 0.5F, 10);
+  require(selected.size() == 2, "mmr must not invent rows beyond the candidate pool");
+}
+
+void testMmrRejectsMismatchedEmbeddingCount() {
+  // A silent mismatch would score one candidate against another's vector and
+  // still return a plausible selection, which no metric downstream could catch.
+  const std::vector<float> query{1.0F, 0.0F};
+  const std::vector<rag::RetrievedChunk> candidates{mmrChunk(0, "a", 0.9F), mmrChunk(1, "b", 0.4F)};
+  const std::vector<std::vector<float>> embeddings{{1.0F, 0.0F}};
+
+  bool threw = false;
+  try {
+    (void)rag::selectByMmr(query, candidates, embeddings, 0.5F, 2);
+  } catch (const std::runtime_error&) {
+    threw = true;
+  }
+  require(threw, "mmr must reject a candidate/embedding count mismatch");
+}
+
+void testMmrModeParses() {
+  require(rag::advancedModeFromString("mmr") == rag::AdvancedMode::Mmr, "mmr mode parse failed");
+  require(rag::advancedModeToString(rag::AdvancedMode::Mmr) == "mmr", "mmr mode string failed");
+}
+
 void testHydeEmptyTemplateFallsBackToGeneric() {
   const std::string out = rag::buildHydePromptFromTemplate("", "some claim");
   require(out == rag::buildHydePrompt("some claim"), "an empty template uses the built-in prompt");
@@ -702,5 +817,12 @@ int main() {
   testHydeTemplateSubstitutesTheClaim();
   testHydeTemplateWithoutPlaceholderIsRejected();
   testHydeEmptyTemplateFallsBackToGeneric();
+  testMmrFirstPickIsTheTopHit();
+  testMmrPushesAsideANearDuplicate();
+  testMmrLambdaOneReproducesRetrievalOrder();
+  testMmrOrthogonalCandidatesAreANoOp();
+  testMmrTopKBeyondPoolReturnsEveryCandidate();
+  testMmrRejectsMismatchedEmbeddingCount();
+  testMmrModeParses();
   return 0;
 }

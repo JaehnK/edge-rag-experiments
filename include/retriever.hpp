@@ -23,6 +23,12 @@ class Retriever {
   // would compute internally for the same text.
   std::vector<float> embed(const std::string& text) const;
 
+  // The indexed embedding of one chunk, read back from FAISS rather than
+  // recomputed. MMR scores candidates against each other, and re-embedding
+  // fetch_k passages per query would repeat work the index already holds —
+  // on the Pi that is fetch_k extra ONNX passes for nothing.
+  std::vector<float> chunkEmbedding(int64_t chunk_id) const;
+
  private:
   const EmbeddingModel* embedding_model_;
   FaissIndex index_;
