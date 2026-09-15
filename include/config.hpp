@@ -83,6 +83,9 @@ struct RerankerConfig {
   std::string model_path;
   std::string sentencepiece_model_path;
   int max_length;
+  // Resolved from RetrievalConfig::onnx_threads at startup; not read from YAML
+  // directly so the embedder and reranker can never end up on different counts.
+  int n_threads = 1;
 };
 
 struct RetrievalConfig {
@@ -99,6 +102,12 @@ struct RetrievalConfig {
   // defines the technique, so it belongs in the config and in the echoed
   // run_config rather than in the source.
   int sentence_window_size;
+  // Intra-op threads for the ONNX models (embedder, reranker). 0 means "same as
+  // the generator's n_threads". Both used to be pinned to 1 with no record of
+  // why, while llama.cpp ran on 4 — so the cost comparison between generator-
+  // dependent and generator-free techniques was measuring the thread count, not
+  // the technique. RQ3 needs the retrieval-side models to get the same cores.
+  int onnx_threads = 0;
   RerankerConfig reranker;
   PromptConfig prompt;
   HydeConfig hyde;

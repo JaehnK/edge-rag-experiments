@@ -12,7 +12,10 @@ class BertWordPieceTokenizer;
 
 class EmbeddingModel {
  public:
-  EmbeddingModel(const std::string& onnx_model_path, const std::string& tokenizer_json_path, size_t max_length = 256);
+  EmbeddingModel(const std::string& onnx_model_path,
+                 const std::string& tokenizer_json_path,
+                 size_t max_length = 256,
+                 int n_threads = 1);
   ~EmbeddingModel();
 
   std::vector<float> embed(const std::string& text) const;

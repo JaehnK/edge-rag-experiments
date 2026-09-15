@@ -92,7 +92,7 @@ int main(int argc, char** argv) {
     }
 
     const rag::ModelConfig model_cfg = rag::ConfigLoader::loadModelConfig(cli_options.model_config_path);
-    const rag::RetrievalConfig retrieval_cfg = rag::ConfigLoader::loadRetrievalConfig(cli_options.retrieval_config_path);
+    rag::RetrievalConfig retrieval_cfg = rag::ConfigLoader::loadRetrievalConfig(cli_options.retrieval_config_path);
 
     std::cout << "[ingest] loading documents from: " << retrieval_cfg.data_dir << '\n';
     rag::DocumentLoader loader;
@@ -110,7 +110,14 @@ int main(int argc, char** argv) {
     }
     std::cout << "[ingest] chunks: " << chunks.size() << '\n';
 
-    rag::EmbeddingModel embedding_model(model_cfg.onnx_model_path, model_cfg.tokenizer_json_path);
+    // 0 in the retrieval config means "match the generator" — the default that
+    // keeps the two sides of the cost comparison on the same number of cores.
+    const int onnx_threads =
+        retrieval_cfg.onnx_threads > 0 ? retrieval_cfg.onnx_threads : model_cfg.n_threads;
+    retrieval_cfg.onnx_threads = onnx_threads;
+    retrieval_cfg.reranker.n_threads = onnx_threads;
+    rag::EmbeddingModel embedding_model(
+        model_cfg.onnx_model_path, model_cfg.tokenizer_json_path, 256, onnx_threads);
 
     std::vector<std::vector<float>> embeddings;
     embeddings.reserve(chunks.size());

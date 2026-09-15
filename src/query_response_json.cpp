@@ -30,6 +30,7 @@ nlohmann::json buildRetrievalConfigJson(const RetrievalConfig& retrieval_cfg) {
   retrieval["top_k"] = retrieval_cfg.top_k;
   retrieval["rerank_candidate_k"] = retrieval_cfg.rerank_candidate_k;
   retrieval["sentence_window_size"] = retrieval_cfg.sentence_window_size;
+  retrieval["onnx_threads"] = retrieval_cfg.onnx_threads;
   retrieval["chunk_size"] = retrieval_cfg.chunk_size;
   retrieval["chunk_overlap"] = retrieval_cfg.chunk_overlap;
   retrieval["data_dir"] = retrieval_cfg.data_dir;
@@ -39,7 +40,8 @@ nlohmann::json buildRetrievalConfigJson(const RetrievalConfig& retrieval_cfg) {
                                          {"model_path", nullableString(retrieval_cfg.reranker.model_path)},
                                          {"sentencepiece_model_path",
                                           nullableString(retrieval_cfg.reranker.sentencepiece_model_path)},
-                                         {"max_length", retrieval_cfg.reranker.max_length}};
+                                         {"max_length", retrieval_cfg.reranker.max_length},
+                                         {"n_threads", retrieval_cfg.reranker.n_threads}};
   return retrieval;
 }
 

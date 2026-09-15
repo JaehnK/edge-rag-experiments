@@ -141,6 +141,10 @@ RetrievalConfig ConfigLoader::loadRetrievalConfig(const std::string& path) {
     cfg.hyde.temperature = readOptional<float>(hyde, "temperature", cfg.hyde.temperature);
     cfg.hyde.max_new_tokens = std::max(1, readOptional<int>(hyde, "max_new_tokens", cfg.hyde.max_new_tokens));
   }
+  cfg.onnx_threads = readOptional<int>(root, "onnx_threads", 0);
+  if (cfg.onnx_threads < 0) {
+    throw std::runtime_error("onnx_threads must be >= 0 (0 = same as generator n_threads).");
+  }
   cfg.sentence_window_size = readOptional<int>(root, "sentence_window_size", 1);
   if (cfg.sentence_window_size < 0) {
     throw std::runtime_error("sentence_window_size must be >= 0.");

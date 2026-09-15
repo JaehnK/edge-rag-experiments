@@ -320,7 +320,14 @@ int main(int argc, char** argv) {
           " chunks. Re-ingest so index_path and chunk_store_path are consistent.");
     }
 
-    rag::EmbeddingModel embedding_model(model_cfg.onnx_model_path, model_cfg.tokenizer_json_path);
+    // 0 in the retrieval config means "match the generator" — the default that
+    // keeps the two sides of the cost comparison on the same number of cores.
+    const int onnx_threads =
+        retrieval_cfg.onnx_threads > 0 ? retrieval_cfg.onnx_threads : model_cfg.n_threads;
+    retrieval_cfg.onnx_threads = onnx_threads;
+    retrieval_cfg.reranker.n_threads = onnx_threads;
+    rag::EmbeddingModel embedding_model(
+        model_cfg.onnx_model_path, model_cfg.tokenizer_json_path, 256, onnx_threads);
     rag::Retriever retriever(embedding_model, std::move(index), std::move(chunks));
     rag::PromptBuilder prompt_builder(retrieval_cfg.prompt);
     // Retrieval-only rows of a mode that never calls the generator can skip

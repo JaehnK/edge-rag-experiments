@@ -168,13 +168,14 @@ std::vector<float> l2Normalize(std::vector<float> vec) {
 
 EmbeddingModel::EmbeddingModel(const std::string& onnx_model_path,
                                const std::string& tokenizer_json_path,
-                               const size_t max_length)
+                               const size_t max_length,
+                               const int n_threads)
     : tokenizer_(std::make_unique<BertWordPieceTokenizer>(tokenizer_json_path, max_length)),
       env_(ORT_LOGGING_LEVEL_WARNING, "rag-embedding"),
       memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)),
       embedding_dim_(0) {
   session_options_.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
-  session_options_.SetIntraOpNumThreads(1);
+  session_options_.SetIntraOpNumThreads(std::max(1, n_threads));
   session_ = std::make_unique<Ort::Session>(env_, onnx_model_path.c_str(), session_options_);
 
   Ort::AllocatorWithDefaultOptions allocator;
