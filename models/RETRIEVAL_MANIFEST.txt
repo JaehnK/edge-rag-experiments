@@ -1,0 +1,8 @@
+# 검색 층위 모델 — 임베더와 리랭커. 파이와 PC 가 같은 파일을 쓰는지 대조하는 기준.
+# 2026-09-15: 파이의 리랭커 두 파일이 비트-3 손상(XOR 0x08)이었다. 9/14 전수조사가
+# 이 디렉터리를 빠뜨렸고, sentencepiece 모델은 5MB 중 1바이트로 파싱이 깨졌다.
+# 형식: role  repo  file  sha256  bytes
+embedder  sentence-transformers/all-MiniLM-L6-v2  all-MiniLM-L6-v2-onnx/model.onnx  6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452  90405214
+embedder  sentence-transformers/all-MiniLM-L6-v2  all-MiniLM-L6-v2-onnx/tokenizer.json  be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037  466247
+reranker  onnx-community/bge-reranker-base-ONNX  bge-reranker-base-onnx/model.onnx  1982a294520fce7d159f596f003286c41bf04615f5756c8f35a36f1902410c22  825858095
+reranker  BAAI/bge-reranker-base  bge-reranker-base-onnx/sentencepiece.bpe.model  cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865  5069051
