@@ -1,0 +1,20 @@
+# 후보 풀 천장 측정 전용. retrieval_scifact.yaml 과 top_k 만 다르다.
+#
+# Re-ranking 과 MMR 은 후보 9개(rerank_candidate_k / mmr.fetch_k) 안에서만
+# 재선택하므로 두 기법이 올릴 수 있는 적중률의 상한은 recall@9 다. 본 실험
+# 행에는 최종 3개만 기록되어 그 값을 뒤에서 복원할 수 없으니 none 을 top_k=9
+# 로 한 번 더 돌린다. 본 실험 설정이 아니며 §6.2 의 top_k=3 고정과 무관하다.
+data_dir: "data/beir/scifact_corpus"
+index_path: "data/indexes/scifact/faiss.index"
+chunk_store_path: "data/indexes/scifact/chunks.jsonl"
+
+chunk_size: 256
+chunk_overlap: 32
+top_k: 9
+
+prompt:
+  system_prompt_path: "configs/prompt_system_scifact.txt"
+  context_section: "Evidence"
+  context_item_label: "Evidence"
+  query_section: "Claim"
+  output_section: "Output"
