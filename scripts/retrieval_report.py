@@ -153,6 +153,16 @@ def main() -> int:
             f"{s['uniq']:5.2f}   {fmt_effects(s['effects'], s['n'])}"
         )
 
+    if "contextual_compression" in runs:
+        pq = runs["contextual_compression"]["per_query"]
+        n = len(pq)
+        echo = sum(s["cc_echo"] for s in pq.values())
+        kept = Counter(s["k"] for s in pq.values())
+        print("─" * 78)
+        print(f"{'CC 압축 결과':24s} 질문 복사 칸 {echo}개 · 압축 후 남은 문서 수 "
+              + " ".join(f"{k}개:{kept.get(k, 0) / n:.0%}" for k in range(0, 4)))
+        print("  (질문과 같거나 8단어 미만인 칸은 비운 것으로 세었다 — 위 hit@k 에 반영)")
+
     if args.pool:
         pool = summarize(load_rows(args.pool))
         print("─" * 78)
