@@ -21,6 +21,14 @@ hit 이 갈린 건수를 세고 McNemar 정확 검정으로 p 를 낸다 — 두
 
 `--pool` 로 top_k 를 넓힌 none run 을 주면 recall@pool 을 따로 낸다. rerank
 와 MMR 은 후보 풀 안에서만 재선택하므로 이 값이 두 기법의 천장이다.
+
+`--decidable` 을 주면 SciFact 의 NOT_ENOUGH_INFO 문항을 뺀다. BEIR 의 SciFact
+qrels 는 NOINFO 클레임에도 인용 초록을 정답으로 적어 두는데, 그 초록은 클레임을
+판정하지 못하는 문서다. 컨텍스트를 거르는 기법(CC)이 그 문서를 버리면 옳은
+행동인데 hit@k 는 벌점을 준다 — 8B 가 4B 보다 NOINFO 문서를 더 많이 버려서
+전체 300 으로 보면 크기 효과가 가려졌다(2026-09-17). 게이트가 밴드를 판정가능
+188 로 잰 것과 같은 이유로, SciFact 의 주 모집단은 이 부분집합이다. 라벨은
+게이트 결과 행의 `gold` 에서 읽는다.
 """
 
 from __future__ import annotations
@@ -31,6 +39,18 @@ import math
 import os
 import sys
 from collections import Counter
+
+
+def load_decidable_ids(gate_jsonl: str) -> set[str]:
+    """게이트 결과 행에서 SUPPORTS / CONTRADICTS 문항의 sample_id 를 모은다."""
+    ids = set()
+    with open(gate_jsonl, encoding="utf-8") as fh:
+        for line in fh:
+            row = json.loads(line)
+            gold = str(row.get("gold", "")).upper()
+            if gold.startswith("SUPPORT") or gold.startswith("CONTRADICT"):
+                ids.add(str(row["sample_id"]))
+    return ids
 
 
 def load_rows(path: str) -> dict[str, dict]:
@@ -128,14 +148,20 @@ def main() -> int:
     ap.add_argument("--dir", required=True, help="scifact_<mode>.jsonl 들이 있는 디렉터리")
     ap.add_argument("--dataset", default="scifact")
     ap.add_argument("--pool", help="후보 풀 천장용 none run JSONL (top_k 를 넓힌 것)")
+    ap.add_argument("--decidable", metavar="GATE_JSONL",
+                    help="이 게이트 결과 행의 gold 가 SUPPORTS/CONTRADICTS 인 문항만 센다 (SciFact)")
     args = ap.parse_args()
+
+    keep = load_decidable_ids(args.decidable) if args.decidable else None
+    def restrict(rows: dict[str, dict]) -> dict[str, dict]:
+        return {s: r for s, r in rows.items() if s in keep} if keep is not None else rows
 
     runs = {}
     for name in sorted(os.listdir(args.dir)):
         if not name.startswith(f"{args.dataset}_") or not name.endswith(".jsonl"):
             continue
         mode = name[len(args.dataset) + 1 : -len(".jsonl")]
-        runs[mode] = summarize(load_rows(os.path.join(args.dir, name)))
+        runs[mode] = summarize(restrict(load_rows(os.path.join(args.dir, name))))
 
     if not runs:
         print(f"{args.dir} 에 {args.dataset}_*.jsonl 없음", file=sys.stderr)
@@ -144,6 +170,8 @@ def main() -> int:
     order = ["none", "rerank", "mmr", "query_rewrite", "hyde", "contextual_compression"]
     modes = sorted(runs, key=lambda m: (order.index(m) if m in order else 99, m))
 
+    if keep is not None:
+        print(f"[판정가능 문항만 — NOT_ENOUGH_INFO 제외, {len(keep)}건 기준]")
     print(f"{'모드':24s} {'n':>4s} {'hit@k':>7s} {'prec@k':>7s} {'recall':>7s} {'uniq':>5s}   effect")
     print("─" * 78)
     for mode in modes:
@@ -164,7 +192,7 @@ def main() -> int:
         print("  (질문과 같거나 8단어 미만인 칸은 비운 것으로 세었다 — 위 hit@k 에 반영)")
 
     if args.pool:
-        pool = summarize(load_rows(args.pool))
+        pool = summarize(restrict(load_rows(args.pool)))
         print("─" * 78)
         print(
             f"{'후보 풀 (none, k=' + str(pool['k']) + ')':24s} {pool['n']:4d} {pool['hit']:7.1%} "
