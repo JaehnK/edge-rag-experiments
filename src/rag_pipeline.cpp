@@ -103,9 +103,14 @@ RagResult RagPipeline::run(const std::string& query,
   // Auxiliary generations pass an empty system prompt so they don't inherit the
   // final-answer QA system prompt (which would turn a rewrite into "Label: ..." /
   // "I don't know"). The final answer below still uses the configured QA prompt.
+  // Auxiliary generations are not answers, so the answer-shaped stop strings
+  // must not apply — see SamplingOverride::apply_stop_strings.
+  Generator::SamplingOverride aux_sampling;
+  aux_sampling.apply_stop_strings = false;
+
   if (retrieval_active && advanced == AdvancedMode::QueryRewrite) {
     const GenerationTrace rewrite_trace =
-        generator_->generateWithSystemPrompt(buildQueryRewritePrompt(query), "");
+        generator_->generateWithSystemPrompt(buildQueryRewritePrompt(query), "", aux_sampling);
     const QueryTransformResult rewrite = sanitizeQueryRewrite(rewrite_trace.output_text, query);
     retrieval_query = rewrite.text;
     transform_used_fallback = rewrite.used_fallback;
@@ -122,7 +127,7 @@ RagResult RagPipeline::run(const std::string& query,
     documents.reserve(static_cast<size_t>(hyde_.num_documents));
 
     for (int draw = 0; draw < hyde_.num_documents; ++draw) {
-      Generator::SamplingOverride sampling;
+      Generator::SamplingOverride sampling = aux_sampling;
       sampling.temperature = hyde_.temperature;
       // Each draw offsets the configured seed. Without this every draw would be
       // byte-identical and the mean would collapse to N=1; replacing the seed
@@ -241,7 +246,8 @@ RagResult RagPipeline::run(const std::string& query,
 
     for (const auto& context : contexts) {
       const GenerationTrace compression_trace =
-          generator_->generateWithSystemPrompt(buildContextualCompressionPrompt(query, context), "");
+          generator_->generateWithSystemPrompt(buildContextualCompressionPrompt(query, context), "",
+                                               aux_sampling);
       aux_prompt_tokens += compression_trace.prompt_tokens;
       aux_output_tokens += compression_trace.output_tokens;
 

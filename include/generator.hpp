@@ -58,6 +58,15 @@ class Generator {
     // of the seed in model.yaml.
     uint32_t seed_offset = 0;
     int max_new_tokens = -1;  // < 0 keeps the configured value
+    // The configured stop_strings exist to cut the *final answer* when it
+    // starts leaking prompt structure ("\nEvidence ", "\n**", ...). Auxiliary
+    // generations are different documents with different shapes: a HyDE draft
+    // that opens with a bold heading was cut at "\n**" after five tokens, so
+    // every draw sanitised to nothing and the technique silently fell back to
+    // the plain query (2026-09-17). The reference implementations of HyDE,
+    // query rewriting and LLMChainExtractor use no stop strings; auxiliary
+    // calls should not inherit ours.
+    bool apply_stop_strings = true;
   };
 
   GenerationTrace generateWithSystemPrompt(const std::string& prompt_body,

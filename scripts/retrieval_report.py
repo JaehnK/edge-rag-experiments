@@ -45,9 +45,35 @@ def load_rows(path: str) -> dict[str, dict]:
     return rows
 
 
+# Contextual Compression 은 문서 id 를 남긴 채 본문만 바꾼다. 4B 가 발췌 대신
+# 질문을 그대로 베끼거나(20문항 중 29건 가운데 11건, 2026-09-17) 몇 단어만
+# 남기면 id 로는 적중인데 근거는 사라진 것이다. §6.5 의 CC 정의("압축 후에도
+# 정답 근거가 살아남았는가")를 지키려면 그런 칸을 비운 것으로 세야 한다.
+CC_MIN_WORDS = 8
+
+
+def context_text(c) -> str:
+    return (c.get("text") if isinstance(c, dict) else c) or ""
+
+
+def surviving_doc_ids(row: dict) -> list[str]:
+    ids = [str(d) for d in (row.get("retrieved_doc_ids") or [])]
+    if row.get("advanced") != "contextual_compression":
+        return ids
+    query = (row.get("user_input") or "").strip().lower()
+    texts = [context_text(c) for c in (row.get("retrieved_contexts") or [])]
+    kept = []
+    for did, text in zip(ids, texts):
+        t = text.strip()
+        if t.lower() == query or len(t.split()) < CC_MIN_WORDS:
+            continue
+        kept.append(did)
+    return kept
+
+
 def score_row(row: dict) -> dict:
     gold = set(map(str, row.get("qrel_doc_ids") or []))
-    got = [str(d) for d in (row.get("retrieved_doc_ids") or [])]
+    got = surviving_doc_ids(row)
     uniq = set(got)
     hits = sum(1 for d in got if d in gold)
     return {
@@ -57,6 +83,9 @@ def score_row(row: dict) -> dict:
         "uniq": len(uniq),
         "k": len(got),
         "effect": (row.get("trace") or {}).get("technique_effect", "?"),
+        "cc_echo": sum(1 for c in (row.get("retrieved_contexts") or [])
+                       if context_text(c).strip().lower() == (row.get("user_input") or "").strip().lower())
+        if row.get("advanced") == "contextual_compression" else 0,
     }
 
 

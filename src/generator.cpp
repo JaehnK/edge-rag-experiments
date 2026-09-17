@@ -372,7 +372,7 @@ GenerationTrace Generator::generateImpl(const std::string& prompt_body,
     if (on_token && n > 0) {
       on_token(std::string(piece, piece + n));
     }
-    if (trimAtStopString(trace.output_text)) {
+    if (sampling.apply_stop_strings && trimAtStopString(trace.output_text)) {
       break;
     }
 
