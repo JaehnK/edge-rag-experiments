@@ -14,6 +14,9 @@ ContextSource contextSourceFromString(const std::string& value) {
   if (value == "oracle") {
     return ContextSource::Oracle;
   }
+  if (value == "oracle_noisy") {
+    return ContextSource::OracleNoisy;
+  }
 
   throw std::runtime_error("Unsupported context source: " + value);
 }
@@ -26,6 +29,8 @@ std::string contextSourceToString(const ContextSource source) {
       return "closed_book";
     case ContextSource::Oracle:
       return "oracle";
+    case ContextSource::OracleNoisy:
+      return "oracle_noisy";
   }
 
   throw std::runtime_error("Unknown context source enum value.");

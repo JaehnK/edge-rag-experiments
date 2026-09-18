@@ -46,7 +46,8 @@ void printUsage() {
   std::cout << "Usage: rag_query [--model_config path] [--retrieval_config path] --request_json path\n";
   std::cout << "       rag_query [--model_config path] [--retrieval_config path] [--advanced mode] --question \"...\"\n";
   std::cout << "       rag_query --dataset name --split name --questions path --qrels path --corpus path "
-               "--output_jsonl path [--advanced mode] [--limit N] [--retrieval_only]\n";
+               "--output_jsonl path [--advanced mode] [--limit N] [--retrieval_only] "
+               "[--context_source retrieved|oracle_noisy]\n";
 }
 
 std::string buildSentenceStorePath(const std::string& chunk_store_path) {
@@ -171,6 +172,11 @@ QueryCliOptions parseQueryCliOptions(int argc, char** argv) {
       options.limit_provided = true;
     } else if (arg == "--retrieval_only") {
       options.beir_export.retrieval_only = true;
+    } else if (arg == "--context_source") {
+      if (i + 1 >= argc) {
+        throw std::runtime_error("Missing value for --context_source");
+      }
+      options.beir_export.context_source = rag::contextSourceFromString(argv[++i]);
     } else if (arg == "--stream") {
       options.stream = true;
     } else if (arg == "--help" || arg == "-h") {
@@ -227,6 +233,9 @@ void validateQueryCliOptions(const QueryCliOptions& options) {
   }
   if (options.beir_export.retrieval_only) {
     throw std::runtime_error("--retrieval_only only applies to batch JSONL mode (requires --output_jsonl).");
+  }
+  if (options.beir_export.context_source != rag::ContextSource::Retrieved) {
+    throw std::runtime_error("--context_source only applies to batch JSONL mode; use the request JSON field otherwise.");
   }
   if (options.question_provided && !options.request_json_path.empty()) {
     throw std::runtime_error("Use either --question or --request_json, not both.");
@@ -431,7 +440,8 @@ int main(int argc, char** argv) {
                      request_for_error->advanced,
                      on_token,
                      rag::ContextOverride{request_for_error->context_source,
-                                          request_for_error->oracle_contexts});
+                                          request_for_error->oracle_contexts,
+                                          request_for_error->oracle_doc_ids});
     const double memory_mb = rag::query::getResidentMemoryMb();
 
     const nlohmann::json output = rag::query::buildSingleRunSuccessJson(*request_for_error,

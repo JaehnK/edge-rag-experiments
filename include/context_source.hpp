@@ -16,6 +16,14 @@ enum class ContextSource {
   Retrieved,   // live retrieval — the normal pipeline
   ClosedBook,  // no context at all
   Oracle,      // gold context supplied by the caller, retrieval skipped
+  // Live retrieval, then the gold document is inserted if it is missing from
+  // the top_k. Pure Oracle hands the generator gold only, in 1-3 slots, which
+  // no retrieval pipeline can reproduce at k=3: the other slots are always
+  // filled with something. This is the ceiling a technique could actually
+  // reach — gold present, real retrieval noise around it — and therefore the
+  // denominator for effect size. Oracle stays the gate's "does the model read
+  // evidence at all" check.
+  OracleNoisy,
 };
 
 ContextSource contextSourceFromString(const std::string& value);

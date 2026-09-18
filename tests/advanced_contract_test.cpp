@@ -751,6 +751,42 @@ void testMmrRejectsMismatchedEmbeddingCount() {
   require(threw, "mmr must reject a candidate/embedding count mismatch");
 }
 
+void testOracleNoisyParsesAndValidates() {
+  require(rag::contextSourceFromString("oracle_noisy") == rag::ContextSource::OracleNoisy,
+          "oracle_noisy must parse");
+  require(rag::contextSourceToString(rag::ContextSource::OracleNoisy) == "oracle_noisy",
+          "oracle_noisy must round-trip");
+
+  const auto ok_path = writeTempJson(
+      "oracle_noisy_ok.json",
+      R"({"question": "q", "context_source": "oracle_noisy", "oracle_doc_ids": ["d1", "d2"]})");
+  const rag::query::QueryRequest ok = rag::query::loadRequestFromJson(ok_path.string());
+  rag::query::validateRequest(ok);
+  require(ok.oracle_doc_ids.size() == 2 && ok.oracle_doc_ids[0] == "d1", "oracle_doc_ids must be read");
+
+  // Missing ids would silently turn the ceiling into an ordinary run.
+  const auto missing_path =
+      writeTempJson("oracle_noisy_missing.json", R"({"question": "q", "context_source": "oracle_noisy"})");
+  bool threw = false;
+  try {
+    rag::query::validateRequest(rag::query::loadRequestFromJson(missing_path.string()));
+  } catch (const std::runtime_error&) {
+    threw = true;
+  }
+  require(threw, "oracle_noisy without oracle_doc_ids must be rejected");
+
+  // And ids on a retrieved run mean the caller expected a ceiling they won't get.
+  const auto stray_path =
+      writeTempJson("oracle_noisy_stray.json", R"({"question": "q", "oracle_doc_ids": ["d1"]})");
+  threw = false;
+  try {
+    rag::query::validateRequest(rag::query::loadRequestFromJson(stray_path.string()));
+  } catch (const std::runtime_error&) {
+    threw = true;
+  }
+  require(threw, "oracle_doc_ids without oracle_noisy must be rejected");
+}
+
 void testMmrModeParses() {
   require(rag::advancedModeFromString("mmr") == rag::AdvancedMode::Mmr, "mmr mode parse failed");
   require(rag::advancedModeToString(rag::AdvancedMode::Mmr) == "mmr", "mmr mode string failed");
@@ -824,5 +860,6 @@ int main() {
   testMmrTopKBeyondPoolReturnsEveryCandidate();
   testMmrRejectsMismatchedEmbeddingCount();
   testMmrModeParses();
+  testOracleNoisyParsesAndValidates();
   return 0;
 }

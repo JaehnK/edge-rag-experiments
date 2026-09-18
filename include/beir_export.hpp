@@ -6,6 +6,7 @@
 
 #include "advanced_mode.hpp"
 #include "config.hpp"
+#include "context_source.hpp"
 #include "rag_pipeline.hpp"
 
 namespace rag {
@@ -20,6 +21,8 @@ struct BeirExportOptions {
   AdvancedMode advanced = AdvancedMode::None;
   int limit = -1;
   bool retrieval_only = false;
+  // Retrieved (default) or OracleNoisy; the gold ids come from qrels per row.
+  ContextSource context_source = ContextSource::Retrieved;
 };
 
 std::string buildBeirManifestJsonPath(const std::string& output_jsonl_path);

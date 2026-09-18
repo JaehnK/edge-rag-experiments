@@ -1,6 +1,8 @@
 #pragma once
 
+#include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "embedding_model.hpp"
@@ -29,10 +31,19 @@ class Retriever {
   // on the Pi that is fetch_k extra ONNX passes for nothing.
   std::vector<float> chunkEmbedding(int64_t chunk_id) const;
 
+  // The chunk of `doc_id` most similar to `embedding`, scored with the stored
+  // vectors, or nullopt if the document is not in the chunk store. Used to
+  // insert gold into a retrieved context set (ContextSource::OracleNoisy)
+  // without re-embedding anything.
+  std::optional<RetrievedChunk> bestChunkForDoc(const std::string& doc_id,
+                                                const std::vector<float>& embedding) const;
+
  private:
   const EmbeddingModel* embedding_model_;
   FaissIndex index_;
   std::vector<Chunk> chunks_;
+  // doc_id -> positions in chunks_ (== FAISS ids). Built once at construction.
+  std::unordered_map<std::string, std::vector<int64_t>> chunks_by_doc_;
 };
 
 }  // namespace rag

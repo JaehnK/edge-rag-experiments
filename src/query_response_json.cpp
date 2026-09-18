@@ -176,6 +176,7 @@ nlohmann::json buildTraceJson(const RagResult& result, const double memory_mb, c
   trace["total_output_tokens"] = result.output_tokens + result.aux_output_tokens;
   trace["prompt_truncated"] = result.prompt_truncated;
   trace["generation_skipped"] = result.generation_skipped;
+  trace["oracle_inserted"] = result.oracle_inserted;
   trace["retrieval_query"] = result.retrieval_query;
   trace["transform_used_fallback"] = result.transform_used_fallback;
   trace["technique_effect"] = techniqueEffectToString(result.technique_effect);

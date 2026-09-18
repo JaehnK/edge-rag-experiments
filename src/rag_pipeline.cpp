@@ -91,7 +91,15 @@ RagResult RagPipeline::run(const std::string& query,
   // rerank have nothing to act on. They are reported not_applicable rather than
   // silently burning an auxiliary generation on a query that never reaches an
   // index.
-  const bool retrieval_active = context_override.source == ContextSource::Retrieved;
+  const bool oracle_noisy = context_override.source == ContextSource::OracleNoisy;
+  // OracleNoisy is a baseline, not a technique: it must see exactly what
+  // advanced=none sees before gold is inserted, or the ceiling would depend on
+  // which technique it was paired with.
+  if (oracle_noisy && advanced != AdvancedMode::None) {
+    throw std::runtime_error("context_source=oracle_noisy only runs with advanced=none.");
+  }
+  const bool retrieval_active =
+      context_override.source == ContextSource::Retrieved || oracle_noisy;
 
   const auto query_transform_start = std::chrono::steady_clock::now();
   std::string retrieval_query = query;
@@ -183,6 +191,24 @@ RagResult RagPipeline::run(const std::string& query,
       // No index produced these, so a similarity score would be fabricated.
       chunk.has_retrieval_score = false;
       contexts.push_back(std::move(chunk));
+    }
+  }
+  bool oracle_inserted = false;
+  if (oracle_noisy && !contexts.empty()) {
+    const auto& gold_ids = context_override.oracle_doc_ids;
+    const bool gold_present = std::any_of(contexts.begin(), contexts.end(), [&](const RetrievedChunk& c) {
+      return std::find(gold_ids.begin(), gold_ids.end(), c.chunk.doc_id) != gold_ids.end();
+    });
+    if (!gold_present) {
+      for (const auto& gold_id : gold_ids) {
+        if (auto gold_chunk = retriever_->bestChunkForDoc(gold_id, search_embedding)) {
+          // Replace the weakest slot so the two stronger noise passages stay —
+          // the point is gold *among* real noise, at the same k.
+          contexts.back() = std::move(*gold_chunk);
+          oracle_inserted = true;
+          break;
+        }
+      }
     }
   }
   const auto retrieve_end = std::chrono::steady_clock::now();
@@ -306,6 +332,7 @@ RagResult RagPipeline::run(const std::string& query,
   result.aux_output_tokens = aux_output_tokens;
   result.prompt_truncated = generation_trace.prompt_truncated;
   result.generation_skipped = retrieval_only;
+  result.oracle_inserted = oracle_inserted;
   // Round to milliseconds once, from a microsecond measurement. Truncating each
   // stage with duration_cast<milliseconds> floored every sub-millisecond stage to
   // 0 and made the stage sum fall short of total for no real reason.

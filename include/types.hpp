@@ -69,6 +69,9 @@ struct RagResult {
   // must be distinguishable from one where generation ran and produced
   // nothing.
   bool generation_skipped = false;
+  // OracleNoisy only: true when the gold chunk had to be inserted (retrieval
+  // had missed it), false when retrieval already held gold and nothing changed.
+  bool oracle_inserted = false;
   int64_t query_transform_ms = 0;
   int64_t retrieve_ms = 0;
   int64_t rerank_ms = 0;

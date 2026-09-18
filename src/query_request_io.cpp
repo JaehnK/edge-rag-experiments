@@ -45,9 +45,9 @@ std::optional<std::string> readOptionalString(const nlohmann::json& root, const 
 }
 
 void rejectUnsupportedRequestFields(const nlohmann::json& root) {
-  static constexpr std::array<const char*, 9> allowed = {
-      "run_id", "dataset", "split", "sample_id",       "question",
-      "advanced", "stream", "context_source", "oracle_contexts"};
+  static constexpr std::array<const char*, 10> allowed = {
+      "run_id", "dataset", "split", "sample_id", "question",
+      "advanced", "stream", "context_source", "oracle_contexts", "oracle_doc_ids"};
 
   for (auto it = root.begin(); it != root.end(); ++it) {
     const auto found = std::find_if(allowed.begin(), allowed.end(), [&](const char* key) {
@@ -101,6 +101,25 @@ std::vector<OracleContext> readOracleContexts(const nlohmann::json& root) {
 
 }  // namespace
 
+std::vector<std::string> readOracleDocIds(const nlohmann::json& root) {
+  if (!root.contains("oracle_doc_ids")) {
+    return {};
+  }
+  const auto& node = root.at("oracle_doc_ids");
+  if (!node.is_array()) {
+    throw std::runtime_error("Request field oracle_doc_ids must be an array of strings.");
+  }
+  std::vector<std::string> ids;
+  ids.reserve(node.size());
+  for (const auto& item : node) {
+    if (!item.is_string() || isBlank(item.get<std::string>())) {
+      throw std::runtime_error("oracle_doc_ids entries must be non-blank strings.");
+    }
+    ids.push_back(item.get<std::string>());
+  }
+  return ids;
+}
+
 QueryRequest loadRequestFromJson(const std::string& path) {
   std::ifstream in(path);
   if (!in) {
@@ -123,6 +142,7 @@ QueryRequest loadRequestFromJson(const std::string& path) {
   request.advanced = advancedModeFromString(readOptionalString(root, "advanced").value_or(""));
   request.context_source = contextSourceFromString(readOptionalString(root, "context_source").value_or(""));
   request.oracle_contexts = readOracleContexts(root);
+  request.oracle_doc_ids = readOracleDocIds(root);
   return request;
 }
 
@@ -144,6 +164,14 @@ void validateRequest(const QueryRequest& request) {
   }
   if (request.context_source != ContextSource::Oracle && !request.oracle_contexts.empty()) {
     throw std::runtime_error("oracle_contexts is only valid with context_source=oracle.");
+  }
+  // Same reasoning as oracle: without the ids the run is an ordinary retrieval
+  // labelled as the ceiling.
+  if (request.context_source == ContextSource::OracleNoisy && request.oracle_doc_ids.empty()) {
+    throw std::runtime_error("context_source=oracle_noisy requires a non-empty oracle_doc_ids array.");
+  }
+  if (request.context_source != ContextSource::OracleNoisy && !request.oracle_doc_ids.empty()) {
+    throw std::runtime_error("oracle_doc_ids is only valid with context_source=oracle_noisy.");
   }
 }
 

@@ -403,8 +403,13 @@ size_t exportBeirPredictionsJsonl(const RagPipeline& pipeline,
     // multi-hour batch: skip it with a warning, record it in the manifest, and
     // keep going. Downstream sees the skip via rows_skipped/skipped_sample_ids.
     try {
+      ContextOverride context;
+      context.source = options.context_source;
+      if (options.context_source == ContextSource::OracleNoisy) {
+        context.oracle_doc_ids = qrel_doc_ids;
+      }
       const RagResult result =
-          pipeline.run(query_it->second, options.advanced, nullptr, {}, options.retrieval_only);
+          pipeline.run(query_it->second, options.advanced, nullptr, context, options.retrieval_only);
       const double memory_mb = query::getResidentMemoryMb();
       // An empty answer means the generator failed — unless nothing was asked
       // of it. A retrieval-only row has no answer by design and must not be
