@@ -13,8 +13,15 @@ reranker:
   sentencepiece_model_path: "models/bge-reranker-base-onnx/sentencepiece.bpe.model"
   max_length: 512
 
+# HyDE 원문(Gao et al.) 기본값. SciFact 설정과 같다.
+hyde:
+  num_documents: 8
+  temperature: 0.7
+  max_new_tokens: 512
+
 prompt:
   system_prompt_path: "configs/prompt_system_fiqa.txt"
+  hyde_prompt_path: "configs/prompt_hyde_fiqa.txt"
   context_section: "Passages"
   context_item_label: "Passage"
   query_section: "Question"

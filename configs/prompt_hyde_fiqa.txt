@@ -1,0 +1,3 @@
+Please write a financial article passage to answer the question.
+Question: {query}
+Passage:
