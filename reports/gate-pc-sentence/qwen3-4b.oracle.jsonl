@@ -1,0 +1,300 @@
+{"sample_id": "1", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1826}
+{"sample_id": "3", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1915}
+{"sample_id": "5", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted. The evidence states a prevalence of 493 per million population, which is 0.0493%, not 1/2000 (which is 0.05%).", "output_tokens": 48, "elapsed_ms": 2636}
+{"sample_id": "13", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2007}
+{"sample_id": "36", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2143}
+{"sample_id": "42", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2020}
+{"sample_id": "48", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1970}
+{"sample_id": "49", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1856}
+{"sample_id": "50", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1833}
+{"sample_id": "51", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1864}
+{"sample_id": "53", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1823}
+{"sample_id": "54", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1875}
+{"sample_id": "56", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1878}
+{"sample_id": "57", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1890}
+{"sample_id": "70", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2022}
+{"sample_id": "72", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1867}
+{"sample_id": "75", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1908}
+{"sample_id": "94", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1876}
+{"sample_id": "99", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1876}
+{"sample_id": "100", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1879}
+{"sample_id": "113", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1968}
+{"sample_id": "115", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1877}
+{"sample_id": "118", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1836}
+{"sample_id": "124", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1972}
+{"sample_id": "127", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1878}
+{"sample_id": "128", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1869}
+{"sample_id": "129", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2386}
+{"sample_id": "130", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2226}
+{"sample_id": "132", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1837}
+{"sample_id": "133", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2059}
+{"sample_id": "137", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1853}
+{"sample_id": "141", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2036}
+{"sample_id": "142", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2094}
+{"sample_id": "143", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2049}
+{"sample_id": "146", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2034}
+{"sample_id": "148", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1820}
+{"sample_id": "163", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1932}
+{"sample_id": "171", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1874}
+{"sample_id": "179", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2240}
+{"sample_id": "180", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1884}
+{"sample_id": "183", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1850}
+{"sample_id": "185", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1999}
+{"sample_id": "198", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1853}
+{"sample_id": "208", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1897}
+{"sample_id": "212", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1863}
+{"sample_id": "213", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1990}
+{"sample_id": "216", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1887}
+{"sample_id": "217", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1865}
+{"sample_id": "218", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1874}
+{"sample_id": "219", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1882}
+{"sample_id": "230", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1935}
+{"sample_id": "232", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1825}
+{"sample_id": "233", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1867}
+{"sample_id": "236", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1879}
+{"sample_id": "237", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1917}
+{"sample_id": "238", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1824}
+{"sample_id": "239", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1855}
+{"sample_id": "248", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1854}
+{"sample_id": "249", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1842}
+{"sample_id": "261", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2116}
+{"sample_id": "268", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1872}
+{"sample_id": "269", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1844}
+{"sample_id": "274", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2104}
+{"sample_id": "275", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2180}
+{"sample_id": "279", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1896}
+{"sample_id": "294", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1922}
+{"sample_id": "295", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1872}
+{"sample_id": "298", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1855}
+{"sample_id": "300", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1883}
+{"sample_id": "303", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1888}
+{"sample_id": "312", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1983}
+{"sample_id": "314", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1879}
+{"sample_id": "324", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1857}
+{"sample_id": "327", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1848}
+{"sample_id": "338", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2048}
+{"sample_id": "343", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2129}
+{"sample_id": "350", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1829}
+{"sample_id": "354", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1857}
+{"sample_id": "362", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1880}
+{"sample_id": "380", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1839}
+{"sample_id": "384", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2176}
+{"sample_id": "385", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1993}
+{"sample_id": "386", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1846}
+{"sample_id": "388", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1855}
+{"sample_id": "399", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1959}
+{"sample_id": "410", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1854}
+{"sample_id": "411", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1819}
+{"sample_id": "415", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1979}
+{"sample_id": "421", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1874}
+{"sample_id": "431", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1846}
+{"sample_id": "436", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1880}
+{"sample_id": "437", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1857}
+{"sample_id": "439", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1900}
+{"sample_id": "440", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1882}
+{"sample_id": "443", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1851}
+{"sample_id": "452", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1902}
+{"sample_id": "475", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1862}
+{"sample_id": "478", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1851}
+{"sample_id": "491", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1846}
+{"sample_id": "501", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1946}
+{"sample_id": "502", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2102}
+{"sample_id": "507", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1876}
+{"sample_id": "508", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1857}
+{"sample_id": "513", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1970}
+{"sample_id": "514", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1996}
+{"sample_id": "516", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2085}
+{"sample_id": "517", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2019}
+{"sample_id": "521", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2030}
+{"sample_id": "525", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1830}
+{"sample_id": "527", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1872}
+{"sample_id": "528", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1882}
+{"sample_id": "532", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1999}
+{"sample_id": "533", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1974}
+{"sample_id": "535", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2031}
+{"sample_id": "536", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1852}
+{"sample_id": "539", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2026}
+{"sample_id": "540", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1994}
+{"sample_id": "544", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1901}
+{"sample_id": "549", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1834}
+{"sample_id": "551", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1856}
+{"sample_id": "552", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1891}
+{"sample_id": "554", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1869}
+{"sample_id": "560", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1895}
+{"sample_id": "569", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1861}
+{"sample_id": "575", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1879}
+{"sample_id": "577", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1853}
+{"sample_id": "578", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1873}
+{"sample_id": "587", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1910}
+{"sample_id": "589", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2023}
+{"sample_id": "593", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1956}
+{"sample_id": "597", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2091}
+{"sample_id": "598", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1891}
+{"sample_id": "613", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1860}
+{"sample_id": "619", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1974}
+{"sample_id": "623", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1879}
+{"sample_id": "628", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1899}
+{"sample_id": "636", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted. The evidence states that PTEN functions as a PI(3,4)P2 3-phosphatase, converting PI(3,4)P2 into Ptdlns(3,4)P2 (which is the same as PI(3,4)P2), not converting Ptdlns(3,4)P2 into phosphatidylinositol 4-phosphate.", "output_tokens": 92, "elapsed_ms": 3274}
+{"sample_id": "637", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1907}
+{"sample_id": "641", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2029}
+{"sample_id": "644", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2084}
+{"sample_id": "649", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1932}
+{"sample_id": "659", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1852}
+{"sample_id": "660", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1887}
+{"sample_id": "674", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1971}
+{"sample_id": "684", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1912}
+{"sample_id": "690", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1906}
+{"sample_id": "691", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1862}
+{"sample_id": "692", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2009}
+{"sample_id": "693", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1944}
+{"sample_id": "700", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1892}
+{"sample_id": "702", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1889}
+{"sample_id": "715", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1853}
+{"sample_id": "716", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1896}
+{"sample_id": "718", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1853}
+{"sample_id": "721", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1834}
+{"sample_id": "723", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1841}
+{"sample_id": "727", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1876}
+{"sample_id": "728", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2016}
+{"sample_id": "729", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1850}
+{"sample_id": "742", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1903}
+{"sample_id": "743", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1899}
+{"sample_id": "744", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1850}
+{"sample_id": "756", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1846}
+{"sample_id": "759", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2040}
+{"sample_id": "768", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1830}
+{"sample_id": "770", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2049}
+{"sample_id": "775", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1905}
+{"sample_id": "781", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1872}
+{"sample_id": "783", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1904}
+{"sample_id": "784", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1842}
+{"sample_id": "785", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1978}
+{"sample_id": "793", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1813}
+{"sample_id": "800", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1820}
+{"sample_id": "805", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1842}
+{"sample_id": "808", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1858}
+{"sample_id": "811", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1894}
+{"sample_id": "814", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1882}
+{"sample_id": "820", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1911}
+{"sample_id": "821", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1891}
+{"sample_id": "823", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2092}
+{"sample_id": "830", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1854}
+{"sample_id": "831", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1871}
+{"sample_id": "832", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1884}
+{"sample_id": "834", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1864}
+{"sample_id": "837", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1879}
+{"sample_id": "839", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1853}
+{"sample_id": "845", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1798}
+{"sample_id": "847", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1856}
+{"sample_id": "852", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1920}
+{"sample_id": "859", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1839}
+{"sample_id": "870", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2097}
+{"sample_id": "873", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2145}
+{"sample_id": "879", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1850}
+{"sample_id": "880", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1825}
+{"sample_id": "882", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1882}
+{"sample_id": "887", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1975}
+{"sample_id": "903", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1875}
+{"sample_id": "904", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1825}
+{"sample_id": "907", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1829}
+{"sample_id": "911", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1954}
+{"sample_id": "913", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1863}
+{"sample_id": "914", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1866}
+{"sample_id": "921", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1962}
+{"sample_id": "922", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1967}
+{"sample_id": "936", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1841}
+{"sample_id": "956", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1849}
+{"sample_id": "957", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1861}
+{"sample_id": "960", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1842}
+{"sample_id": "967", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1991}
+{"sample_id": "971", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2418}
+{"sample_id": "975", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1884}
+{"sample_id": "982", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1874}
+{"sample_id": "985", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1831}
+{"sample_id": "993", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1865}
+{"sample_id": "1012", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1942}
+{"sample_id": "1014", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1873}
+{"sample_id": "1019", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1926}
+{"sample_id": "1020", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1871}
+{"sample_id": "1021", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1838}
+{"sample_id": "1024", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1887}
+{"sample_id": "1029", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2070}
+{"sample_id": "1041", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2025}
+{"sample_id": "1049", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1851}
+{"sample_id": "1062", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1877}
+{"sample_id": "1086", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1958}
+{"sample_id": "1088", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1807}
+{"sample_id": "1089", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1885}
+{"sample_id": "1099", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1829}
+{"sample_id": "1100", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1815}
+{"sample_id": "1104", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2106}
+{"sample_id": "1107", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1829}
+{"sample_id": "1110", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2197}
+{"sample_id": "1121", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1909}
+{"sample_id": "1130", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1846}
+{"sample_id": "1132", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1958}
+{"sample_id": "1137", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1956}
+{"sample_id": "1140", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2063}
+{"sample_id": "1144", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1984}
+{"sample_id": "1146", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1934}
+{"sample_id": "1150", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1853}
+{"sample_id": "1163", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1838}
+{"sample_id": "1175", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1845}
+{"sample_id": "1179", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1835}
+{"sample_id": "1180", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1841}
+{"sample_id": "1185", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1941}
+{"sample_id": "1187", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1867}
+{"sample_id": "1191", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1844}
+{"sample_id": "1194", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1873}
+{"sample_id": "1196", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1881}
+{"sample_id": "1197", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1992}
+{"sample_id": "1199", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2311}
+{"sample_id": "1200", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1891}
+{"sample_id": "1202", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1844}
+{"sample_id": "1204", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1937}
+{"sample_id": "1207", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1850}
+{"sample_id": "1213", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 2006}
+{"sample_id": "1216", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1839}
+{"sample_id": "1221", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1866}
+{"sample_id": "1225", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1882}
+{"sample_id": "1226", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1875}
+{"sample_id": "1232", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1827}
+{"sample_id": "1241", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1901}
+{"sample_id": "1245", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1874}
+{"sample_id": "1259", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2047}
+{"sample_id": "1262", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1852}
+{"sample_id": "1266", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1988}
+{"sample_id": "1270", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2038}
+{"sample_id": "1271", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1969}
+{"sample_id": "1272", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1821}
+{"sample_id": "1273", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1869}
+{"sample_id": "1274", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2071}
+{"sample_id": "1278", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1869}
+{"sample_id": "1279", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1828}
+{"sample_id": "1280", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1959}
+{"sample_id": "1281", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1921}
+{"sample_id": "1282", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1897}
+{"sample_id": "1290", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2001}
+{"sample_id": "1292", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1846}
+{"sample_id": "1298", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2001}
+{"sample_id": "1303", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1865}
+{"sample_id": "1316", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1883}
+{"sample_id": "1319", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1837}
+{"sample_id": "1320", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1865}
+{"sample_id": "1332", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1994}
+{"sample_id": "1335", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1869}
+{"sample_id": "1336", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1876}
+{"sample_id": "1337", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1865}
+{"sample_id": "1339", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1965}
+{"sample_id": "1344", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1809}
+{"sample_id": "1352", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1859}
+{"sample_id": "1359", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 2093}
+{"sample_id": "1362", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1889}
+{"sample_id": "1363", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1898}
+{"sample_id": "1368", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Not decidable.", "output_tokens": 8, "elapsed_ms": 1967}
+{"sample_id": "1370", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1970}
+{"sample_id": "1379", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 2239}
+{"sample_id": "1382", "gold": "CONTRADICTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1836}
+{"sample_id": "1385", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1825}
+{"sample_id": "1389", "gold": "SUPPORTS", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Supported.", "output_tokens": 6, "elapsed_ms": 1819}
+{"sample_id": "1395", "gold": "NOT_ENOUGH_INFO", "context_source": "oracle", "pred": null, "parsed_by": "fail", "answer": "Refuted.", "output_tokens": 7, "elapsed_ms": 1867}
