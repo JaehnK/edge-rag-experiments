@@ -1,0 +1,30 @@
+# 후보 풀 천장 측정 전용 — retrieval_scifact_pool9.yaml 과 같은 역할.
+data_dir: "data/beir/nfcorpus_corpus"
+index_path: "data/indexes/nfcorpus/faiss.index"
+chunk_store_path: "data/indexes/nfcorpus/chunks.jsonl"
+
+chunk_size: 256
+chunk_overlap: 32
+top_k: 9
+rerank_candidate_k: 9
+
+reranker:
+  backend: "bge"
+  model_path: "models/bge-reranker-base-onnx/model.onnx"
+  sentencepiece_model_path: "models/bge-reranker-base-onnx/sentencepiece.bpe.model"
+  max_length: 512
+
+# HyDE 원문 기본값. 템플릿은 Gao et al. 의 TREC_COVID 것 — NFCorpus 전용 템플릿은
+# 원문에 없고, 생의학 초록 코퍼스라 가장 가깝다. 계획서에 명시할 것.
+hyde:
+  num_documents: 8
+  temperature: 0.7
+  max_new_tokens: 512
+
+prompt:
+  system_prompt_path: "configs/prompt_system_nfcorpus.txt"
+  hyde_prompt_path: "configs/prompt_hyde_nfcorpus.txt"
+  context_section: "Passages"
+  context_item_label: "Passage"
+  query_section: "Question"
+  output_section: "Output"
