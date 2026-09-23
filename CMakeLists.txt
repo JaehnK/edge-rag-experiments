@@ -8,7 +8,17 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(ONNXRUNTIME_ROOT_DEFAULT "${CMAKE_SOURCE_DIR}/third_party/onnxruntime-linux-x64-1.24.3")
+# ONNX Runtime ships one archive per architecture and each unpacks to its own
+# directory name. Hard-coding x64 meant every Raspberry Pi build had to pass
+# -DONNXRUNTIME_ROOT by hand, and forgetting it produced a "not found" error
+# that read as a missing dependency rather than a wrong path.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+  set(ONNXRUNTIME_ARCH "aarch64")
+else()
+  set(ONNXRUNTIME_ARCH "x64")
+endif()
+set(ONNXRUNTIME_ROOT_DEFAULT
+    "${CMAKE_SOURCE_DIR}/third_party/onnxruntime-linux-${ONNXRUNTIME_ARCH}-1.24.3")
 set(ONNXRUNTIME_ROOT "${ONNXRUNTIME_ROOT_DEFAULT}" CACHE PATH "Path to ONNX Runtime prefix")
 if(DEFINED ENV{ONNXRUNTIME_ROOT} AND NOT "$ENV{ONNXRUNTIME_ROOT}" STREQUAL "")
   set(ONNXRUNTIME_ROOT "$ENV{ONNXRUNTIME_ROOT}" CACHE PATH "Path to ONNX Runtime prefix" FORCE)
