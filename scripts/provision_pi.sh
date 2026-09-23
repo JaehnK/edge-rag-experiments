@@ -68,9 +68,17 @@ fi
 # 결과가 파이와 300/300 같다는 것이 실측돼 있다(계획서 §9.5). 그래서 PC 것을
 # 보내고 해시로 대조한다.
 if want assets; then
-  say "4/6 모델·데이터·인덱스 (약 4GB, 10~20분)"
-  for d in models data/beir data/indexes; do
-    rsync -az --info=progress2 "${ROOT_DIR}/${d}/" "${PI}:~/${REMOTE_DIR}/${d}/" 2>&1 | tail -1
+  say "4/6 모델·데이터·인덱스 (약 5GB, 10~20분)"
+  # rsync 는 목적지의 마지막 한 단계만 만든다. data/beir 처럼 두 단계가 비어
+  # 있으면 "error in file IO (code 11)" 로 죽는데, 그 메시지는 디스크 오류처럼
+  # 읽힌다. 먼저 만들어 둔다.
+  on_pi "mkdir -p ~/${REMOTE_DIR}/data/beir ~/${REMOTE_DIR}/data/indexes ~/${REMOTE_DIR}/reports"
+  # 8B 는 파이에서 속도가 실용 범위 밖이라 안 보낸다(계획서 §4.1). 5GB 를
+  # 아끼고, 파이에 없는 모델을 매니페스트가 찾지 않게 MANIFEST 도 거른다.
+  rsync -az --info=progress2 --exclude 'Qwen3-8B-*' --exclude gemma \
+    "${ROOT_DIR}/models/" "${PI}:~/${REMOTE_DIR}/models/" 2>&1 | tail -1
+  for d in data/beir data/indexes; do
+    rsync -az --info=stats1 "${ROOT_DIR}/${d}/" "${PI}:~/${REMOTE_DIR}/${d}/" 2>&1 | grep -E "transferred|speedup"
   done
 fi
 

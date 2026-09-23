@@ -23,6 +23,8 @@ for m in models/qwen3/MANIFEST.txt models/RETRIEVAL_MANIFEST.txt; do
   while read -r _ _ f want _; do
     case "$f" in ''|\#*) continue ;; esac
     p="models/$f"; [ -f "$p" ] || p="models/qwen3/$f"
+    # 8B 는 파이에 보내지 않는다 (계획서 §4.1 — 속도가 실용 범위 밖).
+    case "$f" in *8B*) continue ;; esac
     [ -f "$p" ] || { bad "$f 파일 없음"; badn=$((badn+1)); continue; }
     got=$(sha256sum "$p" | cut -d' ' -f1)
     n=$((n+1)); [ "$got" = "$want" ] || { bad "$f 해시 불일치"; badn=$((badn+1)); }
