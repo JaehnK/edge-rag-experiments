@@ -60,7 +60,11 @@ fi
 # 건너뛴다 — 소스 빌드가 파이에서 20분 넘게 걸린다.
 if want third_party; then
   say "3/6 third_party (llama.cpp 빌드 포함, 10~20분)"
-  on_pi "cd ~/${REMOTE_DIR} && SKIP_SENTENCEPIECE=1 bash scripts/setup_third_party.sh 2>&1 | tail -5"
+  on_pi "cd ~/${REMOTE_DIR} && SKIP_SENTENCEPIECE=1 bash scripts/setup_third_party.sh 2>&1 | tail -3"
+  # setup_third_party.sh 는 llama.cpp 를 클론만 한다. 빌드는 별도 스크립트이고,
+  # 그걸 안 돌리면 libllama.so 가 없어 다음 단계가 "의존성 없음"으로 죽는다.
+  # 파이 4코어에서 -j4 는 메모리 압박으로 오히려 느려지므로 JOBS 를 3 으로.
+  on_pi "cd ~/${REMOTE_DIR} && nproc_override=3 bash -c 'nproc() { echo 3; }; export -f nproc; bash scripts/rebuild_llama.sh' 2>&1 | tail -3"
 fi
 
 # ── 4. 모델·데이터·인덱스 ─────────────────────────────────────────
@@ -80,6 +84,13 @@ if want assets; then
   for d in data/beir data/indexes; do
     rsync -az --info=stats1 "${ROOT_DIR}/${d}/" "${PI}:~/${REMOTE_DIR}/${d}/" 2>&1 | grep -E "transferred|speedup"
   done
+  # verify_pi.sh 5단계가 파이 검색 결과를 PC 기준과 대조한다. 그 기준 파일
+  # 하나만 보낸다 — reports/ 전체는 수십 MB 이고 파이에서 쓸 일이 없다.
+  if [ -f "${ROOT_DIR}/reports/retrieval-pc/scifact_none.jsonl" ]; then
+    on_pi "mkdir -p ~/${REMOTE_DIR}/reports/retrieval-pc"
+    rsync -az "${ROOT_DIR}/reports/retrieval-pc/scifact_none.jsonl" \
+      "${PI}:~/${REMOTE_DIR}/reports/retrieval-pc/"
+  fi
 fi
 
 # ── 5. 빌드 ───────────────────────────────────────────────────────

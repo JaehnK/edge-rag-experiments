@@ -17,20 +17,30 @@ source scripts/activate_env.sh >/dev/null 2>&1 || true
 ./build/rag_query --help 2>&1 | grep -q retrieval_only && ok "--retrieval_only 있음" || bad "구버전 바이너리"
 
 echo "== 2. 모델 해시 (계획서 §10.1)"
-for m in models/qwen3/MANIFEST.txt models/RETRIEVAL_MANIFEST.txt; do
-  [ -f "$m" ] || { bad "$m 없음"; continue; }
-  n=0; badn=0
-  while read -r _ _ f want _; do
-    case "$f" in ''|\#*) continue ;; esac
-    p="models/$f"; [ -f "$p" ] || p="models/qwen3/$f"
+# 두 매니페스트의 열 수가 다르다.
+#   models/qwen3/MANIFEST.txt   size repo revision file sha256 bytes   (6열)
+#   models/RETRIEVAL_MANIFEST   role repo file sha256 bytes            (5열)
+# 같은 방식으로 읽으면 revision 을 파일명으로 착각해 "파일 없음"이 뜨는데,
+# 그 메시지가 전송 실패처럼 읽힌다 (2026-09-23 에 실제로 그렇게 읽었다).
+check_manifest() {  # 매니페스트 경로, 파일명 열 번호, 해시 열 번호, 기준 디렉터리
+  local m="$1" fcol="$2" hcol="$3" base="$4"
+  [ -f "$m" ] || { bad "$m 없음"; return; }
+  local n=0 badn=0 f want got p
+  while read -r line; do
+    case "$line" in ''|\#*) continue ;; esac
+    f=$(echo "$line" | awk -v c="$fcol" '{print $c}')
+    want=$(echo "$line" | awk -v c="$hcol" '{print $c}')
     # 8B 는 파이에 보내지 않는다 (계획서 §4.1 — 속도가 실용 범위 밖).
     case "$f" in *8B*) continue ;; esac
+    p="$base/$f"
     [ -f "$p" ] || { bad "$f 파일 없음"; badn=$((badn+1)); continue; }
     got=$(sha256sum "$p" | cut -d' ' -f1)
     n=$((n+1)); [ "$got" = "$want" ] || { bad "$f 해시 불일치"; badn=$((badn+1)); }
-  done < <(grep -v '^#' "$m")
+  done < "$m"
   [ "$badn" = 0 ] && ok "$(basename $m): $n 파일 일치"
-done
+}
+check_manifest models/qwen3/MANIFEST.txt   4 5 models/qwen3
+check_manifest models/RETRIEVAL_MANIFEST.txt 3 4 models
 
 echo "== 3. 인덱스"
 for ds in scifact fiqa nfcorpus; do
@@ -65,7 +75,7 @@ sys.exit(0 if same == len(pi) else 1)
 PY
   [ $? = 0 ] || fail=1
 else
-  echo "  - PC 기준 파일 없음 (reports/retrieval-pc/scifact_none.jsonl), 건너뜀"
+  echo "  - PC 기준 파일 없음 — provision_pi.sh 의 assets 단계가 보낸다. 건너뜀"
 fi
 rm -f "$out" "$out".*
 
