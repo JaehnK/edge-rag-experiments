@@ -14,17 +14,16 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source scripts/activate_env.sh >/dev/null 2>&1 || true
 
 OUT=reports/phase2-pi
-PC="${PC:-jaehun@192.168.0.2}"          # 회수 대상. 안 되면 건너뛰고 계속 간다
-PC_DIR="${PC_DIR:-playground/edge_rag/edge-rag-experiments/reports/phase2-pi}"
 mkdir -p "$OUT"
 Q=data/beir/scifact/queries.jsonl; R=data/beir/scifact/qrels/test.tsv
 C=data/beir/scifact_corpus/corpus.jsonl
 log() { echo "[$(date '+%m/%d %H:%M')] $*"; }
 
-pull() {  # 결과를 PC 로 밀어 둔다. 실패해도 run 은 계속한다.
-  rsync -az --timeout=60 "$OUT/" "${PC}:${PC_DIR}/" 2>/dev/null \
-    && log "  회수 완료" || log "  회수 실패 (PC 꺼짐?) — run 은 계속"
-}
+# 결과는 PC 가 당겨간다 (scripts/watch_phase2.sh). 파이에서 PC 로는 ssh 가
+# 열려 있지 않고, 여는 것보다 당기는 쪽이 안전하다 — 파이가 PC 에 접근할 수
+# 있으면 손상된 파이가 PC 결과까지 건드릴 수 있다. 여기서는 진행 상태만
+# 파일로 남기고, PC 가 그것과 JSONL 을 주기적으로 가져간다.
+status() { echo "$*" >> "$OUT/STATUS.txt"; }
 
 run() {  # mode outname [extra args]
   local mode="$1" name="$2"; shift 2
@@ -37,7 +36,7 @@ run() {  # mode outname [extra args]
     --output_jsonl "$OUT/scifact_$name.jsonl" --advanced "$mode" "$@" \
     > "$OUT/scifact_$name.log" 2>&1
   log "[$name] exit=$? rows=$(wc -l < "$OUT/scifact_$name.jsonl" 2>/dev/null) $((($(date +%s)-s)/60))분"
-  pull
+  status "$name done $(date +%m/%d\ %H:%M)"
 }
 
 # 실행 전 파일 무결성부터. 손상된 GGUF 는 조용히 틀린 답을 낸다.
@@ -53,4 +52,4 @@ run contextual_compression contextual_compression
 run hyde                   hyde          # 마지막. 혼자 ~69시간
 
 log "PHASE2_PI_DONE"
-pull
+status "ALL_DONE $(date +%m/%d\ %H:%M)"
