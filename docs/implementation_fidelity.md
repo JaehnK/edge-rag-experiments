@@ -24,11 +24,26 @@
 
 | 기법 | 원문 대비 | 심각도 | 현 상태로 음성 결과 주장 |
 |---|---|---|---|
-| HyDE | **수정 완료** (2026-08-03) | — | 가능 |
-| Sentence Window | **범위 제외** — 전용 인덱스 요구 (계획서 §6.1.1) | — | 해당 없음 |
+| HyDE | **수정 완료** (2026-08-03, 2026-09-17) | — | 가능 |
+| **MMR** | **원문대로** (Carbonell & Goldstein 1998) — 2026-09-15 구현 | — | 가능 |
 | Contextual Compression | **수정 완료** (2026-08-03) | — | 가능 |
 | Query Rewriting | zero-shot(원문 few-shot), 단일 질의(원문 복수) | **중간** | 조건부 |
-| Re-ranking (BGE) | **수정 완료** (2026-08-03) | — | 가능 |
+| Re-ranking (BGE) | **수정 완료** (2026-08-03) · 파이토치 원본 대조 검증 (2026-09-17) | — | 가능 |
+| ~~Sentence Window~~ | 범위 제외 — 전용 인덱스 요구. 자리에 MMR | — | 해당 없음 |
+
+**2026-09 추가 감사 둘.**
+
+- **HyDE 초안이 5토큰에서 잘리고 있었다.** 최종 답변용 `stop_strings`("\n**" 등)가
+  보조 생성에도 적용돼, 4B 가 `**Passage:**` 로 시작하는 초안을 쓰면 즉시 끊겼다.
+  여덟 초안이 전부 빈 문자열로 정제되어 기법이 평문 질의로 되돌아갔고, 실행률
+  카운터에는 `fallback` 으로만 보였다 — "왜" 가 안 보이는 종류의 결함이다.
+  `SamplingOverride::apply_stop_strings` 로 보조 생성에서 끈다(커밋 980a141).
+  원 구현들(HyDE·QR·LLMChainExtractor)은 stop 문자열을 쓰지 않는다.
+- **리랭커 구현을 파이토치 원본과 대조했다.** 같은 (질의, 청크) 쌍을 파이토치
+  원본 · ONNX 파이썬 · ONNX C++ 세 경로로 채점해 일치를 확인했다(C++ 는 파이썬
+  ONNX 와 소수 셋째 자리까지, ONNX 는 파이토치와 0.5 안에서). FiQA 에서 리랭킹이
+  평평하게 나와 구현을 의심한 데 따른 것이며, **구현은 충실하다**. 상세는
+  `pc_results_2026-09-22.md` §3.4.
 
 ---
 
@@ -536,8 +551,13 @@ for (const auto& name : input_names_) {
 }
 ```
 
-조용히 틀리는 것보다 시작 시점에 죽는 편이 낫다. 특히 이 기법은 **생성기와
-무관해서 양성 대조로 쓸 후보**이므로, 여기가 조용히 망가지면 대조 자체가 무너진다.
+조용히 틀리는 것보다 시작 시점에 죽는 편이 낫다. 이 기법은 생성기와 무관해
+결과가 조용히 틀려도 알아챌 단서가 적다.
+
+*(2026-09: 이 기법을 양성 대조로 쓰려던 계획은 접었다 — 후보 9개 안의 정답 중
+86%가 이미 상위 3개에 있어 hit@3 로는 올릴 자리가 없었다. 양성 대조는 어떤 기법에도
+기대지 않는 **오라클+잡음** 조건이 맡는다. 다만 Re-ranking 자체는 답변 층위에서
+유일하게 유의한 기법으로 나왔다(+6.9%p, p=.015) — `phase2_pi_results.md` §3.)*
 
 ---
 
@@ -545,31 +565,33 @@ for (const auto& name : input_names_) {
 
 의존 관계와 비용을 함께 고려한 순서다.
 
-**1단계 — Re-ranking 폴백 수정 (30분).**
-가장 싸고, 이걸 양성 대조로 쓰려면 먼저 신뢰할 수 있어야 한다.
+**1단계 — Re-ranking 폴백 수정 (30분).** ✓ 완료 (2026-08-03)
 
-**2단계 — Contextual Compression 원문화 (반나절).**
-문서별 루프 + 프롬프트 교체 + NO_OUTPUT. 새 인덱스가 필요 없어 가장 단순하다.
+**2단계 — Contextual Compression 원문화 (반나절).** ✓ 완료 (2026-08-03)
 
-**3단계 — HyDE 임베딩 평균 (1~2일).**
-`Retriever`에 벡터 검색 인터페이스를 추가해야 해서 가장 침습적이다. N은
-설정값으로 두고, 비용 때문에 낮춘다면 논문에 명시한다.
+**3단계 — HyDE 임베딩 평균 (1~2일).** ✓ 완료 (2026-08-03). 보조 생성의 stop
+문자열 결함은 2026-09-17 에 별도로 고쳤다.
 
-**4단계 — Sentence Window 문장 색인 (1~2일).**
-별도 인덱스를 만들어야 하고, 그 결과 BEIR 지표 비교 방식도 정해야 한다.
+**4단계 — ~~Sentence Window 문장 색인~~** → 범위 제외. 대신 **MMR 구현** ✓ 완료
+(2026-09-15, 커밋 145206f). 원문(Carbonell & Goldstein 1998) 그대로이며, 후보
+벡터를 FAISS 에서 읽어 재임베딩하지 않는다. λ 0.5·fetch_k 9 는 LangChain 기본과
+리랭커 후보 풀에 맞춘 값(§6.4.2).
 
-**5단계 — Query Rewriting 복수 질의 (반나절).**
-효과가 가장 불확실하다. 태스크 부적합일 가능성이 커서 우선순위가 낮다.
+**5단계 — Query Rewriting 복수 질의 (반나절).** 미완. 유일하게 남은 충실도
+항목이다. 다만 실측에서 SciFact hit@3 가 정확히 0(+0.5%p, 5/5 로 갈림)이고 FiQA
+에서는 오히려 음수라, 복수 질의로 결과가 뒤집힐 여지는 작아 보인다 — 태스크
+부적합이라는 §4.4 의 판단이 실측으로 지지됐다.
 
-**모든 수정 후 재측정이 필요하다.** 지금까지 쌓인 결과(no-op률, MRR 변화 등)는
-수정 전 구현에 대한 것이므로, 논문 수치로 쓸 수 없다. 다만 **수정 전후 비교
-자체가 "구현 충실도가 결과를 얼마나 바꾸는가"라는 부수적 기여**가 될 수 있다.
+**모든 수정 후 재측정이 필요하다.** ✓ 재측정했다. 논문 수치는 전부 수정 후
+구현으로 다시 잰 값이며(`pc_results_2026-09-22.md`, `phase2_pi_results.md`),
+수정 전 결과는 쓰지 않는다.
 
 ## 참고 문헌
 
 - HyDE: Gao et al., arXiv:2212.10496 · 구현 `github.com/texttron/hyde`
 - Query Rewriting: Ma et al., EMNLP 2023, arXiv:2305.14283
 - Contextual Compression: LangChain `LLMChainExtractor`
-- Sentence Window: LlamaIndex `SentenceWindowNodeParser` +
-  `MetadataReplacementPostProcessor`
+- MMR: Carbonell & Goldstein, SIGIR 1998 · LangChain / LlamaIndex 기본값
 - Re-ranking: BAAI `bge-reranker-base`
+- ~~Sentence Window~~ (범위 제외): LlamaIndex `SentenceWindowNodeParser` +
+  `MetadataReplacementPostProcessor`
