@@ -1,0 +1,6 @@
+# Gemma 4 Q4_K_M — 두 번째 모델 계열 (2026-09-28). Qwen3 와 같은 배포자 unsloth.
+# 형식: size  repo  revision  file  sha256  bytes
+# 본 실험은 E2B(전체 5.1B, Qwen3-4B 4.0B 에 가장 가까움). E4B(전체 8.0B)는 참고용으로 받아 둠.
+# llama.cpp 4da6337 (2026-09-27) 이상 필요 — third_party/llama.cpp-gemma4.
+E4B  unsloth/gemma-4-E4B-it-GGUF  bfc15c382204943c3a8fff0c750b94ae2364d7a3  gemma-4-E4B-it-Q4_K_M.gguf  85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  4977171584
+E2B  unsloth/gemma-4-E2B-it-GGUF  0314792d7f1f7e229411f620751375812bb9faf2  gemma-4-E2B-it-Q4_K_M.gguf  740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8  3106738272
