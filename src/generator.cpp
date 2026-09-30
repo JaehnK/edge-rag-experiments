@@ -53,6 +53,31 @@ bool isStructuralMarker(const std::string& stop) {
   return first == '[' || (stop.back() == ' ' && std::isupper(static_cast<unsigned char>(first)));
 }
 
+// llama.cpp 가 2026 봄 이후 llama_sampler_init_penalties 앞에 n_vocab 인자를
+// 추가했다. Qwen 결과를 낸 빌드(f5ddcd1, 4인자)와 Gemma 4 용 빌드(4da6337, 5인자)
+// 양쪽에서 같은 소스가 컴파일되어야 하므로 인자 수를 보고 고른다. 넘기는 값은
+// 둘 다 같다 — 새 인자는 어휘 크기일 뿐 샘플링 규칙을 바꾸지 않는다.
+template <typename R, typename... Args>
+constexpr size_t arityOf(R (*)(Args...)) {
+  return sizeof...(Args);
+}
+
+// if constexpr 는 템플릿 안에서만 버린 쪽을 인스턴스화하지 않는다. 그래서 함수
+// 포인터를 템플릿 인자로 받아 호출을 의존 표현식으로 만든다.
+template <typename F>
+llama_sampler* callPenalties(F init, const llama_vocab* vocab, int32_t last_n, float repeat) {
+  if constexpr (arityOf(F{}) == 5) {
+    return init(llama_vocab_n_tokens(vocab), last_n, repeat, 0.0F, 0.0F);
+  } else {
+    (void)vocab;
+    return init(last_n, repeat, 0.0F, 0.0F);
+  }
+}
+
+llama_sampler* makePenaltiesSampler(const llama_vocab* vocab, int32_t last_n, float repeat) {
+  return callPenalties(&llama_sampler_init_penalties, vocab, last_n, repeat);
+}
+
 }  // namespace
 
 Generator::Generator(ModelConfig config)
@@ -130,6 +155,21 @@ std::string Generator::buildFinalPrompt(const std::string& prompt_body,
 
 std::string Generator::buildChatPrompt(const std::string& prompt_body,
                                        const std::string& system_prompt) const {
+  // Gemma 4 는 llama.cpp 코어의 llama_chat_apply_template 가 모른다 — Jinja 층
+  // (common/)만 안다. 그대로 두면 -1 이 돌아와 템플릿 없는 날 텍스트로 떨어지는데,
+  // 모델은 그래도 뭔가 답하므로 겉보기로는 모른다. GGUF 에 든 Jinja 템플릿을
+  // system+user, add_generation_prompt, enable_thinking 미지정으로 렌더한 결과를
+  // 그대로 옮긴다(<bos> 는 토크나이저가 붙인다). 사고 모드는 system 첫 줄의
+  // <|think|> 로만 켜지므로 여기서는 꺼진 상태다.
+  if (chat_template_.find("<|turn>") != std::string::npos) {
+    std::string out;
+    if (!system_prompt.empty()) {
+      out += "<|turn>system\n" + system_prompt + "<turn|>\n";
+    }
+    out += "<|turn>user\n" + prompt_body + "<turn|>\n<|turn>model\n";
+    return out;
+  }
+
   std::vector<llama_chat_message> chat;
   chat.reserve(system_prompt.empty() ? 1 : 2);
 
@@ -143,14 +183,15 @@ std::string Generator::buildChatPrompt(const std::string& prompt_body,
   int32_t needed =
       llama_chat_apply_template(chat_template_.c_str(), chat.data(), chat.size(), true, buf.data(), buf.size());
   if (needed < 0) {
-    return system_prompt.empty() ? prompt_body : (system_prompt + "\n\n" + prompt_body);
+    // 모르는 템플릿을 날 텍스트로 넘기면 측정이 조용히 틀린다. 멈춘다.
+    throw std::runtime_error("llama_chat_apply_template: model chat template not supported by this llama.cpp");
   }
 
   if (needed >= static_cast<int32_t>(buf.size())) {
     buf.assign(static_cast<size_t>(needed) + 1, '\0');
     needed = llama_chat_apply_template(chat_template_.c_str(), chat.data(), chat.size(), true, buf.data(), buf.size());
     if (needed < 0) {
-      return system_prompt.empty() ? prompt_body : (system_prompt + "\n\n" + prompt_body);
+      throw std::runtime_error("llama_chat_apply_template: model chat template not supported by this llama.cpp");
     }
   }
 
@@ -158,13 +199,29 @@ std::string Generator::buildChatPrompt(const std::string& prompt_body,
 }
 
 bool Generator::trimAtStopString(std::string& output_text) const {
+  // Stop strings apply to the answer, not to the reasoning block in front of it.
+  // Qwen3 under /no_think writes "<think>\n\n</think>\n\n" first, and the newline
+  // just before the answer's first character satisfies every "\n..." stop: a FiQA
+  // reply that opened with "Passage 2 explains ..." matched "\nPassage " there and
+  // was erased whole, then skipped as an empty response — 8~12 of 100 rows per
+  // condition on 2026-09-28. So matches are searched only from the first answer
+  // character on.
+  size_t body = 0;
+  const size_t close = output_text.find("</think>");
+  if (close != std::string::npos) {
+    body = close + std::char_traits<char>::length("</think>");
+    while (body < output_text.size() && std::isspace(static_cast<unsigned char>(output_text[body])) != 0) {
+      ++body;
+    }
+  }
+
   size_t first_match = std::string::npos;
   for (const auto& stop : config_.stop_strings) {
     if (stop.empty()) {
       continue;
     }
 
-    const size_t pos = output_text.find(stop);
+    const size_t pos = output_text.find(stop, body);
     if (pos != std::string::npos && (first_match == std::string::npos || pos < first_match)) {
       first_match = pos;
     }
@@ -172,13 +229,26 @@ bool Generator::trimAtStopString(std::string& output_text) const {
     // Every configured stop string requires a leading newline so that the same
     // word mid-sentence does not trigger a cut. That guard also blinds them to
     // output that opens with the marker: an answer starting with "Evidence 4:"
-    // matched nothing and ran to max_new_tokens. Treat position 0 as a match,
-    // but only for the structural markers — a reply that legitimately opens
-    // with "I don't know" must survive.
+    // matched nothing and ran to max_new_tokens. Treat the answer start as a
+    // match, but only for the structural markers — a reply that legitimately
+    // opens with "I don't know" must survive. Item labels count only in their
+    // label form ("Passage 3:"); "Passage 2 explains ..." is an answer citing
+    // the context, not the context being regurgitated.
     if (isStructuralMarker(stop)) {
       const std::string at_start = stop.substr(1);
-      if (output_text.compare(0, at_start.size(), at_start) == 0) {
-        first_match = 0;
+      if (output_text.compare(body, at_start.size(), at_start) == 0) {
+        if (at_start.front() == '[') {
+          first_match = body;
+        } else {
+          size_t i = body + at_start.size();
+          const size_t digits_begin = i;
+          while (i < output_text.size() && std::isdigit(static_cast<unsigned char>(output_text[i])) != 0) {
+            ++i;
+          }
+          if (i > digits_begin && i < output_text.size() && output_text[i] == ':') {
+            first_match = body;
+          }
+        }
       }
     }
   }
@@ -312,9 +382,8 @@ GenerationTrace Generator::generateImpl(const std::string& prompt_body,
   }
 
   if (config_.repetition_penalty_last_n != 0 && config_.repetition_penalty != 1.0F) {
-    llama_sampler_chain_add(sampler.get(),
-                            llama_sampler_init_penalties(
-                                config_.repetition_penalty_last_n, config_.repetition_penalty, 0.0F, 0.0F));
+    llama_sampler_chain_add(sampler.get(), makePenaltiesSampler(vocab_, config_.repetition_penalty_last_n,
+                                                                config_.repetition_penalty));
   }
 
   if (temperature <= 0.0F) {
