@@ -4,3 +4,7 @@ mmr done 09/24 10:58
 query_rewrite done 09/24 16:54
 rerank done 09/24 23:01
 contextual_compression done 09/25 08:38
+hyde done 09/27 17:22
+ALL_DONE 09/27 17:22
+rerank_fp32 done 09/27 23:33
+FP32_DONE
