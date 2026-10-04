@@ -21,7 +21,8 @@ struct BeirExportOptions {
   AdvancedMode advanced = AdvancedMode::None;
   int limit = -1;
   bool retrieval_only = false;
-  // Retrieved (default) or OracleNoisy; the gold ids come from qrels per row.
+  // Retrieved (default), OracleNoisy, GoldFirst or GoldLast; the gold ids come
+  // from qrels per row.
   ContextSource context_source = ContextSource::Retrieved;
 };
 

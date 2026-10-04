@@ -9,6 +9,7 @@
 #include "advanced_query_transformer.hpp"
 #include "bert_basic_tokenizer.hpp"
 #include "contextual_compressor.hpp"
+#include "gold_order.hpp"
 #include "hyde_transformer.hpp"
 #include "mmr.hpp"
 #include "query_request_io.hpp"
@@ -787,6 +788,62 @@ void testOracleNoisyParsesAndValidates() {
   require(threw, "oracle_doc_ids without oracle_noisy must be rejected");
 }
 
+void testGoldPositionSourcesParseAndValidate() {
+  require(rag::contextSourceFromString("gold_first") == rag::ContextSource::GoldFirst, "gold_first must parse");
+  require(rag::contextSourceFromString("gold_last") == rag::ContextSource::GoldLast, "gold_last must parse");
+  require(rag::contextSourceToString(rag::ContextSource::GoldFirst) == "gold_first", "gold_first must round-trip");
+  require(rag::contextSourceToString(rag::ContextSource::GoldLast) == "gold_last", "gold_last must round-trip");
+
+  // Without the gold ids there is nothing to move and the run is an ordinary
+  // retrieval wearing the experiment's label.
+  const auto missing_path =
+      writeTempJson("gold_first_missing.json", R"({"question": "q", "context_source": "gold_first"})");
+  bool threw = false;
+  try {
+    rag::query::validateRequest(rag::query::loadRequestFromJson(missing_path.string()));
+  } catch (const std::runtime_error&) {
+    threw = true;
+  }
+  require(threw, "gold_first without oracle_doc_ids must be rejected");
+}
+
+void testGoldReorderMovesOnlyTheGoldBlock() {
+  const auto chunk = [](const std::string& doc_id) {
+    rag::RetrievedChunk c;
+    c.chunk.doc_id = doc_id;
+    c.chunk.text = doc_id;
+    return c;
+  };
+
+  // One gold chunk in the middle.
+  std::vector<rag::RetrievedChunk> contexts{chunk("a"), chunk("g"), chunk("b")};
+  auto moved = rag::reorderGoldBlock(contexts, {"g"}, true);
+  require(contexts[0].chunk.doc_id == "g" && contexts[1].chunk.doc_id == "a" && contexts[2].chunk.doc_id == "b",
+          "gold_first must put gold first and keep the rest in order");
+  require(moved.positions_before == std::vector<int>{2} && moved.positions_after == std::vector<int>{1},
+          "gold_first must report slots 2 -> 1");
+
+  contexts = {chunk("a"), chunk("g"), chunk("b")};
+  moved = rag::reorderGoldBlock(contexts, {"g"}, false);
+  require(contexts[0].chunk.doc_id == "a" && contexts[1].chunk.doc_id == "b" && contexts[2].chunk.doc_id == "g",
+          "gold_last must put gold last and keep the rest in order");
+  require(moved.positions_after == std::vector<int>{3}, "gold_last must report slot 3");
+
+  // Two gold chunks move together and keep their own order.
+  contexts = {chunk("g1"), chunk("a"), chunk("g2")};
+  moved = rag::reorderGoldBlock(contexts, {"g2", "g1"}, false);
+  require(contexts[0].chunk.doc_id == "a" && contexts[1].chunk.doc_id == "g1" && contexts[2].chunk.doc_id == "g2",
+          "a gold block must move as one and keep its internal order");
+  require(moved.positions_before == (std::vector<int>{1, 3}) && moved.positions_after == (std::vector<int>{2, 3}),
+          "two-gold slots must be reported before and after");
+
+  // No gold: nothing moves.
+  contexts = {chunk("a"), chunk("b"), chunk("c")};
+  moved = rag::reorderGoldBlock(contexts, {"g"}, true);
+  require(contexts[0].chunk.doc_id == "a" && moved.positions_before.empty() && moved.positions_after.empty(),
+          "without gold the order must not change");
+}
+
 void testMmrModeParses() {
   require(rag::advancedModeFromString("mmr") == rag::AdvancedMode::Mmr, "mmr mode parse failed");
   require(rag::advancedModeToString(rag::AdvancedMode::Mmr) == "mmr", "mmr mode string failed");
@@ -861,5 +918,7 @@ int main() {
   testMmrRejectsMismatchedEmbeddingCount();
   testMmrModeParses();
   testOracleNoisyParsesAndValidates();
+  testGoldPositionSourcesParseAndValidate();
+  testGoldReorderMovesOnlyTheGoldBlock();
   return 0;
 }

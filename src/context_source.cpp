@@ -17,6 +17,12 @@ ContextSource contextSourceFromString(const std::string& value) {
   if (value == "oracle_noisy") {
     return ContextSource::OracleNoisy;
   }
+  if (value == "gold_first") {
+    return ContextSource::GoldFirst;
+  }
+  if (value == "gold_last") {
+    return ContextSource::GoldLast;
+  }
 
   throw std::runtime_error("Unsupported context source: " + value);
 }
@@ -31,9 +37,21 @@ std::string contextSourceToString(const ContextSource source) {
       return "oracle";
     case ContextSource::OracleNoisy:
       return "oracle_noisy";
+    case ContextSource::GoldFirst:
+      return "gold_first";
+    case ContextSource::GoldLast:
+      return "gold_last";
   }
 
   throw std::runtime_error("Unknown context source enum value.");
+}
+
+bool usesGoldDocIds(const ContextSource source) {
+  return source == ContextSource::OracleNoisy || isGoldReorder(source);
+}
+
+bool isGoldReorder(const ContextSource source) {
+  return source == ContextSource::GoldFirst || source == ContextSource::GoldLast;
 }
 
 }  // namespace rag

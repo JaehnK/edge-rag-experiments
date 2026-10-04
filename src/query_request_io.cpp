@@ -167,11 +167,12 @@ void validateRequest(const QueryRequest& request) {
   }
   // Same reasoning as oracle: without the ids the run is an ordinary retrieval
   // labelled as the ceiling.
-  if (request.context_source == ContextSource::OracleNoisy && request.oracle_doc_ids.empty()) {
-    throw std::runtime_error("context_source=oracle_noisy requires a non-empty oracle_doc_ids array.");
+  if (usesGoldDocIds(request.context_source) && request.oracle_doc_ids.empty()) {
+    throw std::runtime_error("context_source=" + contextSourceToString(request.context_source) +
+                             " requires a non-empty oracle_doc_ids array.");
   }
-  if (request.context_source != ContextSource::OracleNoisy && !request.oracle_doc_ids.empty()) {
-    throw std::runtime_error("oracle_doc_ids is only valid with context_source=oracle_noisy.");
+  if (!usesGoldDocIds(request.context_source) && !request.oracle_doc_ids.empty()) {
+    throw std::runtime_error("oracle_doc_ids is only valid with context_source=oracle_noisy, gold_first or gold_last.");
   }
 }
 

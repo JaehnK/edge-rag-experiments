@@ -405,7 +405,7 @@ size_t exportBeirPredictionsJsonl(const RagPipeline& pipeline,
     try {
       ContextOverride context;
       context.source = options.context_source;
-      if (options.context_source == ContextSource::OracleNoisy) {
+      if (usesGoldDocIds(options.context_source)) {
         context.oracle_doc_ids = qrel_doc_ids;
       }
       const RagResult result =

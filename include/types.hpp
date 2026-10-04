@@ -72,6 +72,10 @@ struct RagResult {
   // OracleNoisy only: true when the gold chunk had to be inserted (retrieval
   // had missed it), false when retrieval already held gold and nothing changed.
   bool oracle_inserted = false;
+  // GoldFirst / GoldLast only: 1-based slots the gold chunks held before and
+  // after the reorder. Empty for every other source.
+  std::vector<int> gold_positions_before;
+  std::vector<int> gold_positions_after;
   int64_t query_transform_ms = 0;
   int64_t retrieve_ms = 0;
   int64_t rerank_ms = 0;

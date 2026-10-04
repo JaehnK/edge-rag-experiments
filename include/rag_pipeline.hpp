@@ -20,9 +20,10 @@ class BgeReranker;
 struct ContextOverride {
   ContextSource source = ContextSource::Retrieved;
   std::vector<OracleContext> oracle_contexts;
-  // OracleNoisy: the gold document ids (qrels). The pipeline retrieves as
-  // normal and, if none of them made the top_k, swaps the last slot for the
-  // first gold document's best-matching chunk.
+  // OracleNoisy / GoldFirst / GoldLast: the gold document ids (qrels). The
+  // pipeline retrieves as normal; OracleNoisy then swaps the last slot for the
+  // first gold document's best-matching chunk if none made the top_k, and the
+  // Gold* sources move the gold chunks to the front or back.
   std::vector<std::string> oracle_doc_ids;
 };
 

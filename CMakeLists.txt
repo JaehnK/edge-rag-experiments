@@ -86,6 +86,7 @@ set(RAG_CORE_SOURCES
   src/advanced_mode.cpp
   src/technique_effect.cpp
   src/context_source.cpp
+  src/gold_order.cpp
   src/reasoning_output.cpp
   src/advanced_query_transformer.cpp
   src/hyde_transformer.cpp
@@ -170,6 +171,7 @@ if(BUILD_RAG_TESTS)
     src/advanced_mode.cpp
     src/technique_effect.cpp
   src/context_source.cpp
+  src/gold_order.cpp
   src/reasoning_output.cpp
     src/advanced_query_transformer.cpp
     src/hyde_transformer.cpp

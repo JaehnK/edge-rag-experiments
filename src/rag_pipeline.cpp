@@ -10,6 +10,7 @@
 #include "advanced_query_transformer.hpp"
 #include "bge_reranker.hpp"
 #include "contextual_compressor.hpp"
+#include "gold_order.hpp"
 #include "hyde_transformer.hpp"
 #include "mmr.hpp"
 #include "reranker.hpp"
@@ -98,8 +99,15 @@ RagResult RagPipeline::run(const std::string& query,
   if (oracle_noisy && advanced != AdvancedMode::None) {
     throw std::runtime_error("context_source=oracle_noisy only runs with advanced=none.");
   }
+  // Same for the gold-position runs: they reorder what advanced=none retrieved,
+  // and any technique in between would change the set being reordered.
+  const bool gold_reorder = isGoldReorder(context_override.source);
+  if (gold_reorder && advanced != AdvancedMode::None) {
+    throw std::runtime_error("context_source=" + contextSourceToString(context_override.source) +
+                             " only runs with advanced=none.");
+  }
   const bool retrieval_active =
-      context_override.source == ContextSource::Retrieved || oracle_noisy;
+      context_override.source == ContextSource::Retrieved || oracle_noisy || gold_reorder;
 
   const auto query_transform_start = std::chrono::steady_clock::now();
   std::string retrieval_query = query;
@@ -210,6 +218,11 @@ RagResult RagPipeline::run(const std::string& query,
         }
       }
     }
+  }
+  GoldReorderResult gold_reorder_result;
+  if (gold_reorder) {
+    gold_reorder_result = reorderGoldBlock(contexts, context_override.oracle_doc_ids,
+                                           context_override.source == ContextSource::GoldFirst);
   }
   const auto retrieve_end = std::chrono::steady_clock::now();
 
@@ -333,6 +346,8 @@ RagResult RagPipeline::run(const std::string& query,
   result.prompt_truncated = generation_trace.prompt_truncated;
   result.generation_skipped = retrieval_only;
   result.oracle_inserted = oracle_inserted;
+  result.gold_positions_before = gold_reorder_result.positions_before;
+  result.gold_positions_after = gold_reorder_result.positions_after;
   // Round to milliseconds once, from a microsecond measurement. Truncating each
   // stage with duration_cast<milliseconds> floored every sub-millisecond stage to
   // 0 and made the stage sum fall short of total for no real reason.

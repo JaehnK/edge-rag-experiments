@@ -17,14 +17,23 @@ enum class ContextSource {
   ClosedBook,  // no context at all
   Oracle,      // gold context supplied by the caller, retrieval skipped
   // Live retrieval, then the gold document is inserted if it is missing from
-  // the top_k. Pure Oracle hands the generator gold only, in 1-3 slots, which
-  // no retrieval pipeline can reproduce at k=3: the other slots are always
-  // filled with something. This is the ceiling a technique could actually
-  // reach — gold present, real retrieval noise around it — and therefore the
-  // denominator for effect size. Oracle stays the gate's "does the model read
-  // evidence at all" check.
+  // the top_k. It shows that better retrieval reaches the answer without any
+  // technique — the positive control. It is not a ceiling: it leaves rows that
+  // already held gold untouched, and techniques can still change those by
+  // reordering (2026-09-27, research_proposal §4.2). Oracle stays the gate's
+  // "does the model read evidence at all" check.
   OracleNoisy,
+  // Live retrieval, then the chunks from gold documents are moved as a block to
+  // the front (GoldFirst) or the back (GoldLast) of the top_k. Same chunks,
+  // different order: the gold-position experiment (experiment_design.md B1).
+  GoldFirst,
+  GoldLast,
 };
+
+// Sources that take the gold document ids (qrels) with the request.
+bool usesGoldDocIds(ContextSource source);
+// GoldFirst / GoldLast.
+bool isGoldReorder(ContextSource source);
 
 ContextSource contextSourceFromString(const std::string& value);
 std::string contextSourceToString(ContextSource source);

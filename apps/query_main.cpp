@@ -47,7 +47,7 @@ void printUsage() {
   std::cout << "       rag_query [--model_config path] [--retrieval_config path] [--advanced mode] --question \"...\"\n";
   std::cout << "       rag_query --dataset name --split name --questions path --qrels path --corpus path "
                "--output_jsonl path [--advanced mode] [--limit N] [--retrieval_only] "
-               "[--context_source retrieved|oracle_noisy]\n";
+               "[--context_source retrieved|oracle_noisy|gold_first|gold_last]\n";
 }
 
 std::string buildSentenceStorePath(const std::string& chunk_store_path) {
