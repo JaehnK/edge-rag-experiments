@@ -10,6 +10,7 @@
 | 3 | **Journal of Systems Architecture** (Elsevier) | 0원 — 구독 경로 | CiteScore 7.2, SJR Q2 | ★☆☆ 시스템 기여(설계·최적화)를 기대 | 정확도 ablation 위주면 범위 밖 판정 위험. 비용 특성화를 주 기여로 다시 짜야 한다 |
 | 4 | ~~Future Generation Computer Systems~~ | | | ✗ 분산·클라우드 시스템 제안 논문 위주 | 우리 주제와 거리가 멀어 제외 (2026-09-28 재검토) |
 | 5 | ~~IEEE Internet of Things Journal~~ | 8쪽 초과 시 쪽당 $175 | IF 8.9 | ✗ IoT 요소가 없다 | 제외 (2026-09-28 재검토) |
+| 5' | **ETRI Journal** (Wiley, 한국전자통신연구원) | 0원 (다이아몬드 OA, 처리비 없음) | SCIE, IF 2.0 (2025), Q3, CiteScore 5.1 | ★★☆ 정보·통신·전자, 고성능 컴퓨팅 — **엣지 컴퓨팅 쪽으로 틀을 잡아야** 맞음 | 연 87편. 국내 인지도 높음. SCIE 실적이 목표면 무료로 갈 수 있는 가장 현실적인 곳 (2026-10-03 추가) |
 | 6 | **NEJLT** (Northern European Journal of Language Technology) | 0원 (다이아몬드 OA) | NLP 학회 계열, 중간 문턱 | ★★☆ NLP 실증 연구 | 투고 전 범위·색인 확인 |
 | 7 | **JCS&T** (Journal of Computer Science and Technology, 아르헨티나 UNLP) | 0원 (다이아몬드 OA) | Scopus, ESCI | ★★☆ 컴퓨터공학 전반 | 문턱 낮음, 인지도 낮음. 최후의 안전망 |
 
@@ -27,7 +28,7 @@
 ## 전략
 
 1. TMLR 투고. 떨어지면 심사평 반영.
-2. 국내 실적(SCIE)이 필요하면 IP&M 을 1순위로 올린다 — 무료 경로에 Q1.
+2. 국내 실적(SCIE)이 필요하면 IP&M(Q1, 구독 경로) → ETRI Journal(Q3, 다이아몬드) 순.
 3. 엣지 시스템 쪽으로 틀을 바꿀 경우에만 JSA.
 4. 빨리 한 편이 필요하면 NEJLT → JCS&T.
 

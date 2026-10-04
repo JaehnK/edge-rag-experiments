@@ -20,6 +20,13 @@
 | **ARAGOG** (Eibich et al., arXiv 2404.01037) | HyDE·LLM 리랭크·MMR·Cohere 리랭크·multi-query·sentence window 비교. HyDE·LLM 리랭크 효과, **MMR·Cohere 리랭크 효과 없음, multi-query 는 기준선보다 나쁨** | **기법 세트가 가장 비슷.** 대형 API 모델, 논문 1개 코퍼스. 우리 MMR·QR 결과와 방향 일치 |
 | JOIN (Jurnal Online Informatika) — 저자원 기기 SLM 의 청킹·검색 방식 평가 | 청킹 크기·겹침·dense/sparse/hybrid 비교 | 기법이 아니라 청킹·검색기 차원 |
 
+## 2026-10-04 추가 — 리뷰에서 지목된 연구
+
+| 논문 | 한 것 | 우리와의 관계 |
+|---|---|---|
+| **Feric, Taherin, Wang, Kaeli, *From Retrieved Context to Runtime Control: Adaptive Compression for Edge-based RAG*** (arXiv 2608.19535, 2026-08) | Jetson AGX Thor, Llama·Qwen 7~8B, NQ·HotpotQA. **LLMLingua-2**(전용 압축기)로 압축 수준을 바꿔 가며 지연·에너지·품질을 잼. 생성이 지연의 약 90%·GPU 에너지의 91%. 중간 압축에서 GPU 에너지 최대 53.2% 절감에 품질 손실 미미, 강한 압축은 품질을 해침 → 고정 압축 대신 런타임 정책 제안 | **가장 가까운 엣지 RAG 압축 연구.** "생성이 비용의 대부분"은 우리 실측(검색 11ms, 생성 수십 초)과 일치. 차이: 그쪽은 **전용 압축기**, 우리는 생성 모델 자신이 발췌하는 LangChain 방식 — 리뷰어가 우리 CC 역효과를 "구현 선택 탓"으로 볼 근거. LLMLingua-2 비교 조건이 필요하다 |
+| Alushi et al. | **찾지 못함** (arXiv·웹 검색, 2026-10-04) | 정확한 제목이나 링크 필요 |
+
 ## 기법 원 논문 (방법 절 인용용)
 
 - HyDE — Gao et al., ACL 2023 (arXiv 2212.10496). 원 실험 생성기는 InstructGPT
