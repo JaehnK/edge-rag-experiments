@@ -1,0 +1,8 @@
+none done 09/29 15:19
+oracle_noisy done 09/29 18:36
+mmr done 09/29 21:41
+query_rewrite done 09/30 01:20
+rerank done 09/30 05:16
+contextual_compression done 09/30 11:11
+hyde done 10/02 15:04
+ALL_DONE 10/02 15:04
