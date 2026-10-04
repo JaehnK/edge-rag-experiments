@@ -88,6 +88,15 @@ struct RerankerConfig {
   int n_threads = 1;
 };
 
+// advanced=llmlingua2 (llmlingua2_compressor.hpp). Paths may stay empty when
+// the mode is not run; the compressor is only loaded for that mode.
+struct Llmlingua2Settings {
+  std::string model_path;
+  std::string tokenizer_json_path;
+  std::string tiktoken_path;
+  double rate = 0.5;
+};
+
 struct RetrievalConfig {
   std::string data_dir;
   std::string index_path;
@@ -112,6 +121,7 @@ struct RetrievalConfig {
   PromptConfig prompt;
   HydeConfig hyde;
   MmrConfig mmr;
+  Llmlingua2Settings llmlingua2;
 };
 
 class ConfigLoader {

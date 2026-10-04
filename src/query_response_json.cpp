@@ -179,6 +179,8 @@ nlohmann::json buildTraceJson(const RagResult& result, const double memory_mb, c
   trace["oracle_inserted"] = result.oracle_inserted;
   trace["gold_positions_before"] = result.gold_positions_before;
   trace["gold_positions_after"] = result.gold_positions_after;
+  trace["compression_words_in"] = result.compression_words_in;
+  trace["compression_words_kept"] = result.compression_words_kept;
   trace["retrieval_query"] = result.retrieval_query;
   trace["transform_used_fallback"] = result.transform_used_fallback;
   trace["technique_effect"] = techniqueEffectToString(result.technique_effect);

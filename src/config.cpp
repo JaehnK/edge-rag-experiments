@@ -151,6 +151,16 @@ RetrievalConfig ConfigLoader::loadRetrievalConfig(const std::string& path) {
   }
   cfg.reranker = readRerankerConfig(root["reranker"]);
   cfg.prompt = readPromptConfig(root["prompt"]);
+  if (root["llmlingua2"]) {
+    const YAML::Node& ll = root["llmlingua2"];
+    cfg.llmlingua2.model_path = readOptional<std::string>(ll, "model_path", "");
+    cfg.llmlingua2.tokenizer_json_path = readOptional<std::string>(ll, "tokenizer_json_path", "");
+    cfg.llmlingua2.tiktoken_path = readOptional<std::string>(ll, "tiktoken_path", "");
+    cfg.llmlingua2.rate = readOptional<double>(ll, "rate", cfg.llmlingua2.rate);
+    if (!(cfg.llmlingua2.rate > 0.0 && cfg.llmlingua2.rate <= 1.0)) {
+      throw std::runtime_error("llmlingua2.rate must be in (0, 1].");
+    }
+  }
 
   return cfg;
 }

@@ -11,6 +11,7 @@
 #include "bge_reranker.hpp"
 #include "contextual_compressor.hpp"
 #include "gold_order.hpp"
+#include "llmlingua2_compressor.hpp"
 #include "hyde_transformer.hpp"
 #include "mmr.hpp"
 #include "reranker.hpp"
@@ -57,7 +58,8 @@ RagPipeline::RagPipeline(const Retriever& retriever,
                          const int sentence_window_size,
                          HydeConfig hyde,
                          std::string hyde_prompt_template,
-                         MmrConfig mmr)
+                         MmrConfig mmr,
+                         const Llmlingua2Compressor* llmlingua2)
     : retriever_(&retriever),
       prompt_builder_(&prompt_builder),
       generator_(generator),
@@ -68,6 +70,7 @@ RagPipeline::RagPipeline(const Retriever& retriever,
       hyde_(hyde),
       hyde_prompt_template_(std::move(hyde_prompt_template)),
       mmr_(mmr),
+      llmlingua2_(llmlingua2),
       sentences_(std::move(sentences)),
       // Built once here rather than per query: a per-call scan of the whole
       // sentence store made context_transform_ms measure the scan, not the mode.
@@ -268,6 +271,8 @@ RagResult RagPipeline::run(const std::string& query,
 
   const auto context_transform_start = std::chrono::steady_clock::now();
   std::vector<RetrievedChunk> pre_transform_contexts;
+  int compression_words_in = 0;
+  int compression_words_kept = 0;
   if (advanced == AdvancedMode::SentenceWindow) {
     const std::vector<RetrievedChunk> before_expansion = contexts;
     contexts = expandSentenceWindows(query, contexts, sentence_index_, sentence_window_size_);
@@ -308,6 +313,21 @@ RagResult RagPipeline::run(const std::string& query,
     transform_used_fallback = any_fallback;
     technique_effect = any_fallback ? TechniqueEffect::Fallback
                                     : (any_change ? TechniqueEffect::Applied : TechniqueEffect::NoOp);
+  } else if (advanced == AdvancedMode::Llmlingua2) {
+    if (llmlingua2_ == nullptr) {
+      throw std::runtime_error("advanced=llmlingua2 needs the llmlingua2 block in the retrieval config.");
+    }
+    // Each chunk is compressed on its own, as compress_prompt_llmlingua2 does
+    // with a list of contexts. The chunk keeps its doc id; only its text shrinks.
+    bool any_change = false;
+    for (auto& context : contexts) {
+      const Llmlingua2Result compressed = llmlingua2_->compress(context.chunk.text);
+      compression_words_in += compressed.words_in;
+      compression_words_kept += compressed.words_kept;
+      any_change = any_change || compressed.text != context.chunk.text;
+      context.chunk.text = compressed.text;
+    }
+    technique_effect = any_change ? TechniqueEffect::Applied : TechniqueEffect::NoOp;
   }
 
   const auto context_transform_end = std::chrono::steady_clock::now();
@@ -346,6 +366,8 @@ RagResult RagPipeline::run(const std::string& query,
   result.prompt_truncated = generation_trace.prompt_truncated;
   result.generation_skipped = retrieval_only;
   result.oracle_inserted = oracle_inserted;
+  result.compression_words_in = compression_words_in;
+  result.compression_words_kept = compression_words_kept;
   result.gold_positions_before = gold_reorder_result.positions_before;
   result.gold_positions_after = gold_reorder_result.positions_after;
   // Round to milliseconds once, from a microsecond measurement. Truncating each

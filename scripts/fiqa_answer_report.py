@@ -32,7 +32,7 @@ sys.path.insert(0, HERE)
 from retrieval_report import surviving_doc_ids  # noqa: E402
 
 SERVER = os.path.join(HERE, "..", "..", "edge_rag_server")
-MODE_ORDER = ["none", "oracle_noisy", "rerank", "mmr", "query_rewrite", "hyde", "contextual_compression"]
+MODE_ORDER = ["none", "oracle_noisy", "rerank", "mmr", "query_rewrite", "hyde", "contextual_compression", "llmlingua2"]
 CORPUS = os.path.join(HERE, "..", "data", "beir", "fiqa_corpus", "corpus.jsonl")
 
 # 스모크에서 본 기권 문형과 그 변형. 문장 머리에서만 찾는다 — 답 중간의

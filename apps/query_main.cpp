@@ -16,6 +16,7 @@
 #include "app_cli.hpp"
 #include "beir_export.hpp"
 #include "bge_reranker.hpp"
+#include "llmlingua2_compressor.hpp"
 #include "config.hpp"
 #include "embedding_model.hpp"
 #include "faiss_index.hpp"
@@ -387,6 +388,20 @@ int main(int argc, char** argv) {
     if (run_uses_rerank && retrieval_cfg.reranker.backend == "bge") {
       bge_reranker = std::make_unique<rag::BgeReranker>(retrieval_cfg.reranker);
     }
+    std::unique_ptr<rag::Llmlingua2Compressor> llmlingua2;
+    const bool run_uses_llmlingua2 =
+        batch_mode ? cli.beir_export.advanced == rag::AdvancedMode::Llmlingua2
+                   : request_for_error && request_for_error->advanced == rag::AdvancedMode::Llmlingua2;
+    if (run_uses_llmlingua2) {
+      rag::Llmlingua2Config ll_cfg;
+      ll_cfg.model_path = retrieval_cfg.llmlingua2.model_path;
+      ll_cfg.tokenizer_json_path = retrieval_cfg.llmlingua2.tokenizer_json_path;
+      ll_cfg.tiktoken_path = retrieval_cfg.llmlingua2.tiktoken_path;
+      ll_cfg.rate = retrieval_cfg.llmlingua2.rate;
+      // Same cores as the embedder and reranker, so the cost comparison holds.
+      ll_cfg.n_threads = onnx_threads;
+      llmlingua2 = std::make_unique<rag::Llmlingua2Compressor>(ll_cfg);
+    }
     rag::RagPipeline pipeline(retriever,
                               prompt_builder,
                               generator.get(),
@@ -397,7 +412,8 @@ int main(int argc, char** argv) {
                               retrieval_cfg.sentence_window_size,
                               retrieval_cfg.hyde,
                               hyde_prompt_template,
-                              retrieval_cfg.mmr);
+                              retrieval_cfg.mmr,
+                              llmlingua2.get());
     const int64_t model_load_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                                       std::chrono::steady_clock::now() - load_start)
                                       .count();

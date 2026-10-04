@@ -12,6 +12,11 @@ enum class AdvancedMode {
   Mmr,
   SentenceWindow,
   ContextualCompression,
+  // LLMLingua-2: a dedicated token classifier drops low-information words from
+  // each retrieved chunk. Same slot as ContextualCompression, but no generator
+  // call — it separates "compressing the context hurts" from "the 4B is a poor
+  // extractor" (review, 2026-10-04).
+  Llmlingua2,
 };
 
 AdvancedMode advancedModeFromString(const std::string& value);

@@ -100,6 +100,8 @@ set(RAG_CORE_SOURCES
   src/retriever.cpp
   src/mmr.cpp
   src/bge_reranker.cpp
+  src/tiktoken_counter.cpp
+  src/llmlingua2_compressor.cpp
   src/reranker.cpp
   src/sentence_window.cpp
   src/prompt_builder.cpp
@@ -149,6 +151,11 @@ set_target_properties(rag_ingest PROPERTIES BUILD_RPATH "${RAG_LOCAL_RPATH}")
 add_executable(rag_query apps/query_main.cpp)
 target_link_libraries(rag_query PRIVATE rag_core)
 set_target_properties(rag_query PROPERTIES BUILD_RPATH "${RAG_LOCAL_RPATH}")
+
+# LLMLingua-2 포트를 공식 패키지 출력과 대조하는 도구 (scripts/llmlingua2_reference.py).
+add_executable(rag_llmlingua2_check apps/llmlingua2_check_main.cpp)
+target_link_libraries(rag_llmlingua2_check PRIVATE rag_core)
+set_target_properties(rag_llmlingua2_check PROPERTIES BUILD_RPATH "${RAG_LOCAL_RPATH}")
 
 option(BUILD_RAG_HTTP_SERVER "Build rag_http_server" OFF)
 

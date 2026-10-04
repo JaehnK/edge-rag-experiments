@@ -26,3 +26,11 @@ prompt:
   context_item_label: "Passage"
   query_section: "Question"
   output_section: "Output"
+
+# advanced=llmlingua2 — 전용 압축기(LLMLingua-2, bert-base-multilingual-cased 판). rate 는
+# compress_prompt_llmlingua2 기본값. 이 블록은 그 모드에서만 읽힌다(2026-10-04).
+llmlingua2:
+  model_path: "models/llmlingua-2-bert-base-multilingual-cased-meetingbank/model.onnx"
+  tokenizer_json_path: "models/llmlingua-2-bert-base-multilingual-cased-meetingbank/tokenizer.json"
+  tiktoken_path: "models/llmlingua-2-bert-base-multilingual-cased-meetingbank/cl100k_base.tiktoken"
+  rate: 0.5

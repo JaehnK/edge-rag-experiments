@@ -30,6 +30,7 @@
 | Query Rewriting | zero-shot(원문 few-shot), 단일 질의(원문 복수) | **중간** | 조건부 |
 | Re-ranking (BGE) | 폴백 수정 (2026-08-03) · **4비트 양자화본 → fp32 원본 교체** (2026-09-25) | 높음 → 해소 | 가능 (답변 층위 재측정 후) |
 | ~~Sentence Window~~ | 범위 제외 — 전용 인덱스 요구. 자리에 MMR | — | 해당 없음 |
+| LLMLingua-2 (추가, 2026-10-04) | **공식 패키지와 글자 단위 일치** (청크 120/120) — 작은 판 모델, rate 0.5 | — | 가능 |
 
 **2026-09 추가 감사 둘.**
 
@@ -597,3 +598,34 @@ for (const auto& name : input_names_) {
 - Re-ranking: BAAI `bge-reranker-base`
 - ~~Sentence Window~~ (범위 제외): LlamaIndex `SentenceWindowNodeParser` +
   `MetadataReplacementPostProcessor`
+
+
+---
+
+# 6. LLMLingua-2 (2026-10-04 추가)
+
+Pan et al., *LLMLingua-2* (Findings of ACL 2024). 공식 구현: `llmlingua` 패키지
+`PromptCompressor.compress_prompt_llmlingua2`.
+
+**왜 넣었나.** Contextual Compression(LangChain `LLMChainExtractor`)은 생성 모델 자신에게
+발췌를 시킨다. 그 역효과가 "압축" 탓인지 "4B 가 서툰 발췌기" 탓인지 가르려면 전용 압축기
+조건이 필요하다(리뷰, Feric et al. 2026).
+
+**우리 구현** (`src/llmlingua2_compressor.cpp`, `src/tiktoken_counter.cpp`) — 패키지 기본 경로를
+줄 단위로 옮겼다.
+
+| 단계 | 원본 | 우리 |
+|---|---|---|
+| 토큰화 | bert-base-multilingual-cased WordPiece (대소문자 유지) | 같은 tokenizer.json, `bertBasicTokenize(text, false)` + WordPiece |
+| 청크 | 510 토큰, "."·"\n" 에서 자름 (`__chunk_context`) | 같은 규칙 |
+| 점수 | 토큰 분류 softmax 의 keep 확률 | ONNX 내보내기 (파이토치와 로짓 최대차 2.9e-6) |
+| 단어 확률 | `##` 조각 평균, 특수 토큰([UNK] 포함) 제외 | 같음 |
+| 문턱 | 단어마다 **tiktoken cl100k 토큰 수**만큼 펼친 뒤 `np.percentile(…, int(100·(1−rate)+1))` | cl100k 사전 분할 + 바이트쌍 병합을 C++ 로 그대로 (공식 rank 파일), numpy 선형 보간 |
+| 복원 | `convert_tokens_to_string` (WordPiece 디코더 cleanup) | 같은 cleanup 규칙 |
+
+**차이 하나.** 모델은 작은 판(bert-base, 177M)이다. 큰 판(xlm-roberta-large)은 fp32 2.2GB 로 파이
+8GB 에 Qwen3-4B 와 함께 올라가지 않는다. 논문에 명시한다.
+
+**검증.** `scripts/llmlingua2_reference.py`(공식 패키지) 대 `rag_llmlingua2_check`(C++) — SciFact·FiQA
+청크 120개 글자 단위 120/120 동일. tiktoken 대신 단어마다 1 로 세는 근사는 남는 단어가 약 8%
+달라져 쓰지 않았다.

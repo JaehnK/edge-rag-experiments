@@ -8,3 +8,9 @@ embedder  sentence-transformers/all-MiniLM-L6-v2  all-MiniLM-L6-v2-onnx/model.on
 embedder  sentence-transformers/all-MiniLM-L6-v2  all-MiniLM-L6-v2-onnx/tokenizer.json  be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037  466247
 reranker  onnx-community/bge-reranker-base-ONNX  bge-reranker-base-onnx/model.onnx  267e7d50b9bde151b217eeb2e7d9fb6185dd682eebe42fa57f7e07dfe2f03f63  1112501884
 reranker  BAAI/bge-reranker-base  bge-reranker-base-onnx/sentencepiece.bpe.model  cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865  5069051
+# 2026-10-04: advanced=llmlingua2 의 압축기. model.onnx 는 고정 리비전(5f0c827)의
+# model.safetensors 를 scripts/setup_llmlingua2.sh 로 내보낸 것(파이토치와 로짓 최대차 2.9e-6).
+# cl100k_base.tiktoken 은 tiktoken 공식 파일(기대 해시와 일치).
+compressor  microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank  llmlingua-2-bert-base-multilingual-cased-meetingbank/model.onnx  898637e6967ed1611d6f8f5c36f54a4200392225b2261b59e2122eceff2e8714  709574473
+compressor  microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank  llmlingua-2-bert-base-multilingual-cased-meetingbank/tokenizer.json  bf1b59b7b11c95f194f51708d918eea378e09d05f84c0e1656dc5180e8117088  2919362
+compressor  openai/tiktoken  llmlingua-2-bert-base-multilingual-cased-meetingbank/cl100k_base.tiktoken  223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  1681126

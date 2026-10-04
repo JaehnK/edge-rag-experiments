@@ -67,3 +67,5 @@
 *.swp
 *.swo
 .DS_Store
+/models/**/*.safetensors
+/models/**/*.tiktoken

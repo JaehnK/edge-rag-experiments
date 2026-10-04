@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from retrieval_report import surviving_doc_ids  # noqa: E402
 
 LABELS = ("SUPPORTS", "CONTRADICTS", "NOT_ENOUGH_INFO")
-MODE_ORDER = ["none", "oracle_noisy", "rerank", "mmr", "query_rewrite", "hyde", "contextual_compression"]
+MODE_ORDER = ["none", "oracle_noisy", "rerank", "mmr", "query_rewrite", "hyde", "contextual_compression", "llmlingua2"]
 
 
 def parse_verdict(answer: str):

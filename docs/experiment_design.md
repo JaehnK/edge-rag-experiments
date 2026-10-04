@@ -379,6 +379,43 @@ SciFact 7조건 × 300 을 **PC** 에서 돈다. 파이에서는 실용 속도 �
 상위 3개로 올린 비율 — SciFact 12/16 (75%), FiQA 47/90 (52%). 이미 상위 3개에 있던 정답을 밖으로
 민 비율 — SciFact 6/157 (4%), FiQA 48/333 (14%). FiQA 의 무효과는 "풀 안의 정답을 못 올림"이
 아니라 **올린 만큼 밀어낸 교체**다. 라벨 없는 관련 답글을 고르는 것인지는 qrels 로 가를 수 없다.
+
+## B6. 전용 압축기 LLMLingua-2 (추가, 2026-10-04 — 결과 전 고정)
+
+**질문.** Contextual Compression 의 역효과는 "컨텍스트를 압축하는 것" 때문인가, "4B 생성
+모델이 발췌를 맡은 것" 때문인가? 리뷰에서 지적됐다 — 엣지 RAG 압축 연구(Feric et al. 2026)는
+전용 압축기 LLMLingua-2 로 중간 압축에서 품질 손실이 거의 없다고 보고했다.
+
+**처치.** `advanced=llmlingua2` — 검색된 3개 청크를 각각 LLMLingua-2 로 압축한다. 생성 모델을
+부르지 않는다. 나머지(검색, k=3, 프롬프트, 생성 설정)는 본 실험과 같다.
+
+| 항목 | 값 | 근거 |
+|---|---|---|
+| 모델 | `microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank` @5f0c827 | 큰 판(xlm-roberta-large, fp32 2.2GB)은 파이 8GB 에 Qwen3-4B(5.3GB)와 함께 들어가지 않음 |
+| rate | 0.5 | `compress_prompt_llmlingua2` 기본값 — 튜닝하지 않음 |
+| 그 밖 | force_tokens 없음, token_to_word mean, 문맥 단위 필터 끔 | 패키지 기본값 |
+| 구현 | C++ 포트 (`src/llmlingua2_compressor.cpp`) | 파이에서 비용을 같은 프로세스로 재려고 |
+
+**구현 충실도.** 공식 패키지(llmlingua, `scripts/llmlingua2_reference.py`)와 압축 결과를 글자
+단위로 대조한다 — SciFact·FiQA 청크 120개 120/120 동일(2026-10-04), 600개 대조 진행 중. 문턱의
+단어 가중치는 cl100k 토큰 수를 C++ 로 그대로 셌다(단어당 1 로 근사하면 남는 단어가 약 8% 달라져
+기각).
+
+**조합.** 네 조합 모두(Qwen·Gemma × SciFact 300·FiQA 100), 파이. PC 예행 먼저.
+
+**주 검정.** llmlingua2 대 none — SciFact McNemar(판정가능 188), FiQA Wilcoxon(100, 기권 0점).
+**보조.** llmlingua2 대 contextual_compression(같은 문항 짝지음), 압축률(남긴 단어 비율), 비용.
+
+**해석 규칙.**
+
+| 결과 (SciFact) | 해석 |
+|---|---|
+| llmlingua2 가 none 과 검출 한계 안에서 같고, CC 는 none 보다 나쁨 | **CC 의 역효과는 생성 모델을 발췌기로 쓴 탓.** 권고를 "4B 에게 발췌를 시키지 마라 — 전용 압축기는 해가 없다"로 고친다 |
+| llmlingua2 도 none 보다 유의하게 나쁨 | **k=3 엣지 조건에서 압축 자체가 근거를 잃는다.** CC 결과가 구현 선택과 무관해져 강해진다 |
+| llmlingua2 가 none 보다 유의하게 좋음 | 전용 압축기는 잡음을 덜어 준다 — 권고를 그 방향으로 고친다 |
+
+FiQA 는 보조 증거로 같은 규칙을 적용한다. 비용은 압축 단계 지연과, 프롬프트가 짧아져 줄어드는
+생성 지연을 함께 보고한다.
 ---
 
 ## 일정 (확인 실험)

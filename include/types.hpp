@@ -76,6 +76,9 @@ struct RagResult {
   // after the reorder. Empty for every other source.
   std::vector<int> gold_positions_before;
   std::vector<int> gold_positions_after;
+  // advanced=llmlingua2 only: words across all chunks before / after compression.
+  int compression_words_in = 0;
+  int compression_words_kept = 0;
   int64_t query_transform_ms = 0;
   int64_t retrieve_ms = 0;
   int64_t rerank_ms = 0;

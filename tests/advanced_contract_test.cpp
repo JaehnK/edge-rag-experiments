@@ -844,6 +844,13 @@ void testGoldReorderMovesOnlyTheGoldBlock() {
           "without gold the order must not change");
 }
 
+void testLlmlingua2ModeParsesAndSkipsGenerator() {
+  require(rag::advancedModeFromString("llmlingua2") == rag::AdvancedMode::Llmlingua2, "llmlingua2 parse failed");
+  require(rag::advancedModeToString(rag::AdvancedMode::Llmlingua2) == "llmlingua2", "llmlingua2 string failed");
+  // A separate encoder does the compression; a retrieval-only run must not load the GGUF.
+  require(!rag::advancedModeUsesGenerator(rag::AdvancedMode::Llmlingua2), "llmlingua2 must not need the generator");
+}
+
 void testMmrModeParses() {
   require(rag::advancedModeFromString("mmr") == rag::AdvancedMode::Mmr, "mmr mode parse failed");
   require(rag::advancedModeToString(rag::AdvancedMode::Mmr) == "mmr", "mmr mode string failed");
@@ -917,6 +924,7 @@ int main() {
   testMmrTopKBeyondPoolReturnsEveryCandidate();
   testMmrRejectsMismatchedEmbeddingCount();
   testMmrModeParses();
+  testLlmlingua2ModeParsesAndSkipsGenerator();
   testOracleNoisyParsesAndValidates();
   testGoldPositionSourcesParseAndValidate();
   testGoldReorderMovesOnlyTheGoldBlock();

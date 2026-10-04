@@ -78,7 +78,7 @@ def context_text(c) -> str:
 
 def surviving_doc_ids(row: dict) -> list[str]:
     ids = [str(d) for d in (row.get("retrieved_doc_ids") or [])]
-    if row.get("advanced") != "contextual_compression":
+    if row.get("advanced") not in ("contextual_compression", "llmlingua2"):
         return ids
     query = (row.get("user_input") or "").strip().lower()
     texts = [context_text(c) for c in (row.get("retrieved_contexts") or [])]

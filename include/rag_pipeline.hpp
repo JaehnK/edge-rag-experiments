@@ -16,6 +16,7 @@
 namespace rag {
 
 class BgeReranker;
+class Llmlingua2Compressor;
 
 struct ContextOverride {
   ContextSource source = ContextSource::Retrieved;
@@ -41,7 +42,8 @@ class RagPipeline {
               int sentence_window_size = 1,
               HydeConfig hyde = {},
               std::string hyde_prompt_template = "",
-              MmrConfig mmr = {});
+              MmrConfig mmr = {},
+              const Llmlingua2Compressor* llmlingua2 = nullptr);
 
   // on_token, when set, streams the final answer generation token-by-token.
   // Advanced-mode transform generations (HyDE, query rewrite, etc.) are never
@@ -72,6 +74,7 @@ class RagPipeline {
   HydeConfig hyde_;
   std::string hyde_prompt_template_;
   MmrConfig mmr_;
+  const Llmlingua2Compressor* llmlingua2_;
   // Owns the sentence store; sentence_index_ points into it, so the vector must
   // outlive the index and must not be reallocated after construction.
   std::vector<DocumentSentence> sentences_;
