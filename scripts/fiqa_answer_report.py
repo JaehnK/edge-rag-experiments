@@ -189,7 +189,8 @@ def report(args) -> int:
         up = sum(x > 0 for x in d); down = sum(x < 0 for x in d)
         p = wilcoxon(d, zero_method="wilcox").pvalue if up + down else 1.0
         lines.append((m, (sum(d) / len(d), up, down, p, len(pairs))))
-        if m != "oracle_noisy":  # 양성 대조는 기법 가족에 넣지 않는다
+        # Holm 가족은 본 실험의 다섯 기법이다. 양성 대조와 사후 확인 실험(llmlingua2 등)은 넣지 않는다.
+        if m in ("rerank", "mmr", "query_rewrite", "hyde", "contextual_compression"):
             tested.append((m, p))
     adj = dict(zip([m for m, _ in tested], holm([p for _, p in tested])))
     for m, r in lines:

@@ -627,5 +627,7 @@ Pan et al., *LLMLingua-2* (Findings of ACL 2024). 공식 구현: `llmlingua` 패
 8GB 에 Qwen3-4B 와 함께 올라가지 않는다. 논문에 명시한다.
 
 **검증.** `scripts/llmlingua2_reference.py`(공식 패키지) 대 `rag_llmlingua2_check`(C++) — SciFact·FiQA
-청크 120개 글자 단위 120/120 동일. tiktoken 대신 단어마다 1 로 세는 근사는 남는 단어가 약 8%
+청크 120개 글자 단위 120/120 동일. **600개로 넓힌 대조(2026-10-05, SciFact 300 · FiQA 300, seed 42)
+599/600 동일** — 다른 하나는 태국어로 쓰인 FiQA 잡음 문서 청크로, 우리 FiQA 100문항 표본의 검색
+결과에는 한 번도 들어가지 않는다. tiktoken 대신 단어마다 1 로 세는 근사는 남는 단어가 약 8%
 달라져 쓰지 않았다.

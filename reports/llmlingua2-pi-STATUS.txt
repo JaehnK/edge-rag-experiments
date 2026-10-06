@@ -1,0 +1,5 @@
+qwen3-4b scifact done 10/06 01:11
+qwen3-4b fiqa done 10/06 02:11
+gemma4-e2b scifact done 10/06 04:29
+gemma4-e2b fiqa done 10/06 04:58
+ALL_DONE 10/06 04:58
