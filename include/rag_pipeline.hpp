@@ -51,7 +51,7 @@ class RagPipeline {
   using TokenCallback = std::function<void(const std::string&)>;
 
   // `context` selects the floor (closed_book) / ceiling (oracle) baselines
-  // described in docs/measurement_plan.md. Both skip retrieval, and with it the
+  // described in docs/archive/measurement_plan.md. Both skip retrieval, and with it the
   // transforms that exist only to change what retrieval returns.
   // `retrieval_only` skips the final answer and nothing else: query_rewrite,
   // hyde and contextual_compression still run their auxiliary generations

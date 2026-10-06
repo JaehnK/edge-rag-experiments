@@ -4,7 +4,7 @@ SciFact test 300, Qwen3-4B Q4_K_M, Raspberry Pi 5. 답변 생성을 포함한 ru
 같은 행에서 hit@3 와 정확도를 함께 낸다. 원본 `reports/phase2-pi/`, 집계
 `scripts/phase2_report.py`.
 
-**이 문서의 숫자가 논문 보고값이다.** `docs/pc_results_2026-09-22.md` 의 답변
+**이 문서의 숫자가 논문 보고값이다.** `docs/archive/pc_results_2026-09-22.md` 의 답변
 층위(§6)는 이 run 을 걸기 전의 PC 예행이었다.
 
 진행: 7/7 조건 완료(09/27 17:22), Re-ranking 은 fp32 리랭커로 재측정 완료(09/27 23:33). 주 표의 Re-ranking 은 fp32 값이다.

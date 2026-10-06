@@ -13,7 +13,7 @@ echo "[rebuild] LLAMA_DIR=${LLAMA_DIR}"
 #
 #   LLAMA_CUDA=1 CUDA_ARCH=86 scripts/rebuild_llama.sh    # RTX 3060 = 8.6
 #
-# 이 스위치는 속도만 바꾸고 측정 대상은 바꾸지 않는다 — docs/research_proposal.md
+# 이 스위치는 속도만 바꾸고 측정 대상은 바꾸지 않는다 — docs/paper/research_proposal.md
 # §4.2 가 품질 지표(실행률·검색·밴드)를 PC 에서, 비용 지표(레이턴시·메모리)를
 # 파이에서 재도록 갈라 둔 이유가 이것이다. 두 환경에 공통으로 존재하는 칸들이
 # 그 분리가 유효한지 확인하는 다리 역할을 한다.

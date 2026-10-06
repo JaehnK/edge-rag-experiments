@@ -1,4 +1,4 @@
-<!-- scripts/ci_report.py 출력 (2026-10-06). 다시 만들려면: ../edge_rag_server/.venv/bin/python scripts/ci_report.py > docs/ci_tables.md -->
+<!-- scripts/ci_report.py 출력 (2026-10-06). 다시 만들려면: ../edge_rag_server/.venv/bin/python scripts/ci_report.py > docs/paper/ci_tables.md -->
 # 신뢰구간과 검출 한계 (자동 생성: `scripts/ci_report.py`)
 
 모든 값은 none 대비 차이다. **굵은 값** = 점추정, 대괄호 = 95% 신뢰구간. 조건부 OR = 불일치 쌍의 비(처치만 맞음 / 기준만 맞음)와 Clopper–Pearson 구간 — McNemar 정확 검정과 같은 분포에서 나와 판정과 엇갈리지 않는다. 검출 한계 (사후) = 실측 불일치율로 계산한 값으로, 결과를 본 뒤의 계산이다. 설계 단계 값은 계획서 §9.5(n=300, 불일치 10~30% → 5~9%p).

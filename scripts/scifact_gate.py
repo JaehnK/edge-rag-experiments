@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SciFact 게이트 — 무맥락/정답근거 밴드를 재는 소형 실험.
 
-`docs/research_proposal.md` §4.5의 기준선을 실제로 측정한다. 세 조건 중
+`docs/paper/research_proposal.md` §4.5의 기준선을 실제로 측정한다. 세 조건 중
 closed_book 과 oracle 은 검색을 건너뛰므로, 이 스크립트는 인덱스도 임베딩
 모델도 쓰지 않는다 — 생성기 하나만 있으면 돈다.
 

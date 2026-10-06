@@ -46,7 +46,7 @@
   "fp32" 로 적혀 있었다. C++ 코드는 ONNX 파일에 충실했지만 파일 자체가 원본의
   근사였다. 기본값을 fp32 원본(`onnx/model.onnx`, 파이토치와 소수 셋째 자리까지
   일치)으로 바꿨다(2026-09-25). 검색 층위 결론은 fp32 로 다시 재도 같고, 답변
-  층위는 파이에서 다시 잰다. `pc_results_2026-09-22.md` §3.4.
+  층위는 파이에서 다시 잰다. `../archive/pc_results_2026-09-22.md` §3.4.
 
 ---
 
@@ -454,7 +454,7 @@ std::string rewritten = firstNonEmptyLine(generated_text);   // 첫 줄만
 
 **(1) zero-shot이다.** 원문은 few-shot 예시를 준다. 다만 우리 앞선 실험에서
 **few-shot 예시를 주면 270M 모델이 예시를 글자 그대로 복사**하는 것이 확인됐다
-(`generation_quality_2026-08-02.md` 참조). 그래서 zero-shot으로 둔 데는 이유가
+(`../archive/generation_quality_2026-08-02.md` 참조). 그래서 zero-shot으로 둔 데는 이유가
 있지만, **그 이유를 논문에 적어야 한다.** 지금은 아무 설명 없이 다르다.
 
 **(2) 질의 하나만 쓴다.** 원문은 `;`로 구분된 복수 질의를 허용한다. 우리는
@@ -586,7 +586,7 @@ for (const auto& name : input_names_) {
 부적합이라는 §4.4 의 판단이 실측으로 지지됐다.
 
 **모든 수정 후 재측정이 필요하다.** ✓ 재측정했다. 논문 수치는 전부 수정 후
-구현으로 다시 잰 값이며(`pc_results_2026-09-22.md`, `phase2_pi_results.md`),
+구현으로 다시 잰 값이며(`../archive/pc_results_2026-09-22.md`, `phase2_pi_results.md`),
 수정 전 결과는 쓰지 않는다.
 
 ## 참고 문헌

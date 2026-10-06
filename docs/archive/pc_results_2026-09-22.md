@@ -58,7 +58,7 @@ Rewriting(QR), Contextual Compression(CC) — 을 하나씩 `none`(순수 검색
 
 ## 2. 게이트 — 생성 모델이 근거를 읽는가 (9/14~15, PC + 파이)
 
-전문: `docs/gate_results_2026-09-14.md`. 원본: `reports/gate-pc/`, `reports/gate-pi/`.
+전문: `docs/archive/gate_results_2026-09-14.md`. 원본: `reports/gate-pc/`, `reports/gate-pi/`.
 
 무맥락(closed_book)과 정답근거(oracle, gold 초록 1~3개)를 사다리 4칸에서 재
 "근거를 주면 답이 달라지는 모델"을 고른 것. 판정가능 188 기준:
@@ -574,7 +574,7 @@ k=3 온디바이스 예산에서 4B 는 검색 결과만으로 이미 답변 천
 **PC (파이 무관):**
 - 임베더 하나 더(bge-small-en, 512토큰) 검색 층위만 — "none 천장이 임베더 성질인가"
 - QR 복수 질의 (충실도 잔여)
-- 하류 문서(`primer.md`, `measurement_plan.md`, `implementation_fidelity.md`)를
+- 하류 문서(`primer.md`, `measurement_plan.md`, `../paper/implementation_fidelity.md`)를
   v5 에 맞춤
 
 ---
@@ -593,5 +593,5 @@ models/qwen3/MANIFEST.txt        생성기 4칸 sha256
 models/RETRIEVAL_MANIFEST.txt    임베더·리랭커 sha256
 ```
 
-관련 문서: `docs/research_proposal.md`(v5), `docs/gate_results_2026-09-14.md`,
-`docs/retrieval_baseline_2026-09-15.md`(시간순 원본 기록).
+관련 문서: `docs/paper/research_proposal.md`(v5), `docs/archive/gate_results_2026-09-14.md`,
+`docs/archive/retrieval_baseline_2026-09-15.md`(시간순 원본 기록).

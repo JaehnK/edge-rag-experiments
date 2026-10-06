@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """점추정을 범위추정으로 — 모든 비교의 95% 신뢰구간과 검출 한계 (experiment_design.md B4).
 
-    ../edge_rag_server/.venv/bin/python scripts/ci_report.py > docs/ci_tables.md
+    ../edge_rag_server/.venv/bin/python scripts/ci_report.py > docs/paper/ci_tables.md
 
 새 측정은 없다. 본 실험·정답 위치 실험의 파이 결과를 그대로 읽는다.
 

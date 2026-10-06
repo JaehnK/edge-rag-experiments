@@ -1,10 +1,10 @@
 # 연구 계획서 (v6, 2026-10-01)
 
-> **처음 읽는다면 `primer.md`를 먼저 보라.** 다섯 기법과 각 지표가 무엇을 하고
+> **처음 읽는다면 `../archive/primer.md`를 먼저 보라.** 다섯 기법과 각 지표가 무엇을 하고
 > 어떻게 읽는지를 배경 지식 없이 따라갈 수 있게 설명해 두었다.
 >
 > 모든 수치는 실측값이며 출처를 함께 적었다. **이 문서는 방법이다.** 본 실험
-> 결과는 `docs/results_summary.md` 에 모으고 여기서는 가리키기만 한다.
+> 결과는 `docs/paper/results_summary.md` 에 모으고 여기서는 가리키기만 한다.
 >
 > **이 판의 시점.** 라즈베리파이 본 측정이 Qwen3-4B 로 SciFact·FiQA 둘 다 끝났고,
 > 두 번째 모델 계열(Gemma 4 E2B)은 SciFact 를 도는 중이다.
@@ -149,7 +149,7 @@ SciFact 결과를 본 뒤 "Qwen 만의 특성 아니냐"는 반론에 답하려�
   2B 급이고, 그래서 두 모델의 차이에는 계열과 역량이 섞인다. 논문에 둘 다 적는다.
 - 배포자(unsloth)·형식(Q4_K_M)을 Qwen 과 맞추고 리비전·sha256 을
   `models/gemma4/MANIFEST.txt` 에 고정했다.
-- 파이 본 run 이 보고 값이고 PC run 은 예행이다(`gemma4_pc_prerun.md`).
+- 파이 본 run 이 보고 값이고 PC run 은 예행이다(`../archive/gemma4_pc_prerun.md`).
 
 **크기 사다리(0.6B / 1.7B / 4B / 8B)** 는 게이트에서 본 실험 칸을 고르는 데
 썼다(§9.1~9.2). 크기는 실험 변수가 아니다.
@@ -165,7 +165,7 @@ SciFact 결과를 본 뒤 "Qwen 만의 특성 아니냐"는 반론에 답하려�
 ### 4.2 그 밖의 방어 장치 셋
 
 음성 결과를 주장하려면 "우리가 잘못했다"는 반박을 먼저 막아야 한다. 아래 셋을
-매 run 마다 확인한다. 각 개념의 설명은 `primer.md` §3.
+매 run 마다 확인한다. 각 개념의 설명은 `../archive/primer.md` §3.
 
 **실행률 — 전제 확인.** 기법이 조용히 아무 일도 안 하면 그 아래 숫자를 해석할 수
 없다. 변환 상태를 `applied / noop / fallback / not_applicable` 넷으로 나눠 센다.
@@ -585,7 +585,7 @@ Phase 4   분석 및 작성
 ### 9.2 근거 민감도 — 무맥락 / 정답근거 밴드
 
 SciFact test 300문항, SUPPORTS/CONTRADICTS 188건 기준. 전문은
-`docs/gate_results_2026-09-14.md`.
+`docs/archive/gate_results_2026-09-14.md`.
 
 | 칸 | 무맥락 | 정답근거 | 밴드 |
 |---|---|---|---|
@@ -753,7 +753,7 @@ n=300, α=.05, 검정력 .8) 기준이다.
 
 ### 9.6 검색 층위 실측 — 다섯 기법 × 4B (2026-09-15~18, PC)
 
-전문과 원본은 `docs/retrieval_baseline_2026-09-15.md`, `reports/retrieval-pc/`.
+전문과 원본은 `docs/archive/retrieval_baseline_2026-09-15.md`, `reports/retrieval-pc/`.
 검색 지표는 생성이 안 끼는 셋(none·rerank·MMR)이 PC·파이 300/300 동일이라 PC
 값으로 보고하고, 생성이 끼는 셋(HyDE·QR·CC)은 파이 Phase 2 에서 다시 잰다.
 
@@ -830,7 +830,7 @@ run 이며 같은 행에서 hit@3 와 정확도를 같이 낸다. 파이 본 run
 | 종합 (세 조합 나란히, 비용, 권고) | `results_summary.md` |
 | Qwen3-4B · SciFact 7조건 | `phase2_pi_results.md` |
 | Qwen3-4B · FiQA 7조건 | `fiqa_answer_results.md` |
-| Gemma 4 E2B · SciFact (PC 예행 / 파이) | `gemma4_pc_prerun.md` / (진행 중) |
+| Gemma 4 E2B · SciFact (PC 예행 / 파이) | `../archive/gemma4_pc_prerun.md` / (진행 중) |
 
 ---
 

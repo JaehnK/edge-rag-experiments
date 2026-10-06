@@ -143,7 +143,7 @@ M  CMakeLists.txt
 M  apps/ingest_main.cpp
 M  apps/query_main.cpp
 A  configs/retrieval_scifact_bge_rerank.yaml
-A  docs/ADVANCED_RAG_IMPLEMENTATION_PLAN.md
+A  docs/archive/ADVANCED_RAG_IMPLEMENTATION_PLAN.md
 M  docs/IO_CONTRACT.md
 A  include/advanced_mode.hpp
 A  include/advanced_query_transformer.hpp

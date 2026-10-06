@@ -3,8 +3,8 @@
 새로 합류한 사람이 회의에서 나오는 말을 알아듣기 위한 문서다. RAG를 처음 접해도
 읽을 수 있게 썼고, 설명마다 **우리 프로젝트의 실제 코드와 실측값**을 붙였다.
 
-연구 설계 자체는 `research_proposal.md`, 원 논문 대조는
-`implementation_fidelity.md`를 보면 된다.
+연구 설계 자체는 `../paper/research_proposal.md`, 원 논문 대조는
+`../paper/implementation_fidelity.md`를 보면 된다.
 
 ---
 
@@ -69,7 +69,7 @@ fp32 원본으로 재측정 중이다). 그런데 검색 지표 hit@3 로는
 검출 한계 아래다(+3.7%p, p=.17). 리랭커가 정답을 1위로 올리긴 하는데 상위 3개가
 통째로 프롬프트에 들어가므로 hit@3 가 그 변화를 못 본다 — **순서가 4B 의 답을
 바꾼다.** 두 층위를 따로 재지 않았으면 "효과 없음"으로 적을 뻔했다.
-`phase2_pi_results.md` §3.
+`../paper/phase2_pi_results.md` §3.
 
 ### 1.2 MMR (Maximal Marginal Relevance, 다양성 재선택)
 
@@ -364,7 +364,7 @@ not_applicable  이 모드에는 변환 단계가 없다
 질의가 통째로 빠져 있었으니 알고리즘이 다른 상태였다.
 
 다섯 기법 전부를 원 논문·공식 구현과 항목별로 대조한 결과가
-`implementation_fidelity.md`에 있다. **차이가 남아 있는 부분은 논문에 명시한다.**
+`../paper/implementation_fidelity.md`에 있다. **차이가 남아 있는 부분은 논문에 명시한다.**
 
 ### 3.3 closed-book / oracle 기준선
 
@@ -426,12 +426,12 @@ oracle+잡음 조건으로 분리해야 안다.**
 
 | 문서 | 내용 |
 |---|---|
-| `research_proposal.md` | 연구 설계 전체 (v5.1) |
-| **`phase2_pi_results.md`** | **답변 층위 파이 본 run — 논문 보고값** |
+| `../paper/research_proposal.md` | 연구 설계 전체 (v5.1) |
+| **`../paper/phase2_pi_results.md`** | **답변 층위 파이 본 run — 논문 보고값** |
 | `pc_results_2026-09-22.md` | 검색 층위 전체 + 답변 층위 PC 예행 |
 | `retrieval_baseline_2026-09-15.md` | 검색 층위 시간순 원본 기록 |
 | `gate_results_2026-09-14.md` | 게이트(근거 민감도) 전문 |
-| `implementation_fidelity.md` | 다섯 기법의 원 논문 대조와 수정 내역 |
+| `../paper/implementation_fidelity.md` | 다섯 기법의 원 논문 대조와 수정 내역 |
 | `measurement_plan.md` | 측정 계층 설계 (2026-08, 일부 구판) |
 | `IO_CONTRACT.md` | 요청/응답 JSON 스키마 |
 | `SETUP.md` | 환경 구축 |

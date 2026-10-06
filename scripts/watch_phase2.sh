@@ -9,7 +9,7 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PI="${PI:-edge}"
 OUT=reports/phase2-pi
-DOC=docs/phase2_progress.md
+DOC=docs/archive/phase2_progress.md
 GATE=reports/gate-pc/qwen3-0.6b.closed_book.jsonl
 INTERVAL="${INTERVAL:-600}"
 mkdir -p "$OUT"

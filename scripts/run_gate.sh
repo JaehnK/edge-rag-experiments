@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 게이트 실행 — 크기 사다리 4칸 × {무맥락, 정답근거}.
 #
-# docs/research_proposal.md §4.5 의 기준선을 잰다. 두 조건 모두 검색을
+# docs/paper/research_proposal.md §4.5 의 기준선을 잰다. 두 조건 모두 검색을
 # 건너뛰므로 인덱스도 임베딩 모델도 쓰지 않는다. 생성기만 있으면 돈다.
 #
 #   밴드 = oracle 정확도 − closed_book 정확도

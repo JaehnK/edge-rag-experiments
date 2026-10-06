@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FiQA 답변 층위 채점·집계 — docs/fiqa_answer_plan.md 의 규칙 그대로.
+"""FiQA 답변 층위 채점·집계 — docs/paper/fiqa_answer_plan.md 의 규칙 그대로.
 
     # 채점 (심판 API 호출, 조건별로 캐시해 두고 이어서 돈다)
     ../edge_rag_server/.venv/bin/python scripts/fiqa_answer_report.py score --dir reports/fiqa-answer-pi

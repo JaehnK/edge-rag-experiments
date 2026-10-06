@@ -1,6 +1,6 @@
 # FiQA 답변 층위 — 파이 결과 (2026-09-28 ~ 09-29)
 
-규칙은 `docs/fiqa_answer_plan.md` (결과 보기 전 고정). 심판 gpt-5.6-luna, temperature 1.
+규칙은 `docs/paper/fiqa_answer_plan.md` (결과 보기 전 고정). 심판 gpt-5.6-luna, temperature 1.
 기권과 답의 질을 나눈 분석은 `results_summary.md` 8절. 원본 `reports/fiqa-answer-pi/`,
 채점 `scripts/fiqa_answer_report.py`. Qwen3-4B Q4_K_M, Raspberry Pi 5, test 100문항(seed 42).
 

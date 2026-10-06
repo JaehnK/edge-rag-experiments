@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FiQA 답변 층위용 100문항 표본을 만든다 (docs/fiqa_answer_plan.md).
+"""FiQA 답변 층위용 100문항 표본을 만든다 (docs/paper/fiqa_answer_plan.md).
 
     python3 scripts/make_fiqa_answer_subset.py
 

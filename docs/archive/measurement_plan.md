@@ -2,8 +2,8 @@
 
 > **이 문서는 그 시점의 설계 판단 기록이다.** 첫 run 이 답을 내지 못한 뒤 무엇을
 > 어떤 순서로 재기로 했는지를 적었고, 그 계층 구조는 지금도 유효하다. 다만 개별
-> 항목은 실행되면서 바뀌었다. 현재 설계는 `research_proposal.md`(v5.1), 결과는
-> `phase2_pi_results.md`·`pc_results_2026-09-22.md` 를 본다.
+> 항목은 실행되면서 바뀌었다. 현재 설계는 `../paper/research_proposal.md`(v5.1), 결과는
+> `../paper/phase2_pi_results.md`·`pc_results_2026-09-22.md` 를 본다.
 >
 > **그 뒤 바뀐 것**
 >
