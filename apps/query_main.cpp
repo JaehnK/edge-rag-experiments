@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <fstream>
@@ -25,6 +26,7 @@
 #include "query_request_io.hpp"
 #include "query_response_json.hpp"
 #include "rag_pipeline.hpp"
+#include "reranker_input.hpp"
 #include "retriever.hpp"
 #include "types.hpp"
 
@@ -387,6 +389,13 @@ int main(int argc, char** argv) {
                    : request_for_error && request_for_error->advanced == rag::AdvancedMode::Rerank;
     if (run_uses_rerank && retrieval_cfg.reranker.backend == "bge") {
       bge_reranker = std::make_unique<rag::BgeReranker>(retrieval_cfg.reranker);
+      if (retrieval_cfg.reranker.include_title) {
+        auto titles = rag::loadCorpusTitles(retrieval_cfg.data_dir);
+        const auto titled = std::count_if(titles.begin(), titles.end(),
+                                          [](const auto& kv) { return !kv.second.empty(); });
+        std::cerr << "[query] reranker titles: " << titled << "/" << titles.size() << " documents\n";
+        bge_reranker->setDocTitles(std::move(titles));
+      }
     }
     std::unique_ptr<rag::Llmlingua2Compressor> llmlingua2;
     const bool run_uses_llmlingua2 =

@@ -241,7 +241,7 @@ RagResult RagPipeline::run(const std::string& query,
 
     if (bge_reranker_) {
       contexts = bge_reranker_->rerank(query, contexts, top_k_);
-      reranker_backend = "bge";
+      reranker_backend = bge_reranker_->usesTitles() ? "bge+title" : "bge";
     } else {
       contexts = rerankByLexicalOverlap(query, contexts, top_k_);
       reranker_backend = "lexical";

@@ -64,6 +64,7 @@ RerankerConfig readRerankerConfig(const YAML::Node& node) {
   cfg.model_path = readOptional<std::string>(node, "model_path", "");
   cfg.sentencepiece_model_path = readOptional<std::string>(node, "sentencepiece_model_path", "");
   cfg.max_length = readOptional<int>(node, "max_length", cfg.max_length);
+  cfg.include_title = readOptional<bool>(node, "include_title", false);
   if (cfg.max_length < 8) {
     throw std::runtime_error("reranker.max_length must be >= 8.");
   }

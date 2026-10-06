@@ -1,5 +1,7 @@
 #include "bge_reranker.hpp"
 
+#include "reranker_input.hpp"
+
 #include <algorithm>
 #include <array>
 #include <stdexcept>
@@ -172,8 +174,11 @@ struct BgeReranker::Impl {
     return data[0];
   }
 
+  // `passages[i]` is what gets scored for `candidates[i]`; the returned chunks
+  // are copies of the candidates, so their text is never the scored passage.
   std::vector<RetrievedChunk> rerank(const std::string& query,
                                      const std::vector<RetrievedChunk>& candidates,
+                                     const std::vector<std::string>& passages,
                                      const int top_k) const {
     if (top_k <= 0 || candidates.empty()) {
       return {};
@@ -189,7 +194,7 @@ struct BgeReranker::Impl {
     for (size_t i = 0; i < candidates.size(); ++i) {
       ScoredCandidate item;
       item.chunk = candidates[i];
-      item.chunk.rerank_score = score(query, candidates[i].chunk.text);
+      item.chunk.rerank_score = score(query, passages[i]);
       item.chunk.has_rerank_score = true;
       item.original_index = i;
       scored.push_back(std::move(item));
@@ -231,6 +236,7 @@ struct BgeReranker::Impl {
 
   std::vector<RetrievedChunk> rerank(const std::string&,
                                      const std::vector<RetrievedChunk>&,
+                                     const std::vector<std::string>&,
                                      int) const {
     return {};
   }
@@ -244,7 +250,22 @@ BgeReranker::~BgeReranker() = default;
 std::vector<RetrievedChunk> BgeReranker::rerank(const std::string& query,
                                                 const std::vector<RetrievedChunk>& candidates,
                                                 const int top_k) const {
-  return impl_->rerank(query, candidates, top_k);
+  std::vector<std::string> passages;
+  passages.reserve(candidates.size());
+  for (const auto& c : candidates) {
+    if (!uses_titles_) {
+      passages.push_back(c.chunk.text);
+      continue;
+    }
+    const auto it = doc_titles_.find(c.chunk.doc_id);
+    passages.push_back(rerankerPassage(it == doc_titles_.end() ? std::string() : it->second, c.chunk.text));
+  }
+  return impl_->rerank(query, candidates, passages, top_k);
+}
+
+void BgeReranker::setDocTitles(std::unordered_map<std::string, std::string> titles) {
+  doc_titles_ = std::move(titles);
+  uses_titles_ = true;
 }
 
 }  // namespace rag

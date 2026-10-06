@@ -10,6 +10,7 @@
 #include "bert_basic_tokenizer.hpp"
 #include "contextual_compressor.hpp"
 #include "gold_order.hpp"
+#include "reranker_input.hpp"
 #include "hyde_transformer.hpp"
 #include "mmr.hpp"
 #include "query_request_io.hpp"
@@ -851,6 +852,14 @@ void testLlmlingua2ModeParsesAndSkipsGenerator() {
   require(!rag::advancedModeUsesGenerator(rag::AdvancedMode::Llmlingua2), "llmlingua2 must not need the generator");
 }
 
+void testRerankerPassageFollowsBeir() {
+  // BEIR builds (title + " " + text).strip() — a missing title must not leave a
+  // leading space or a stray placeholder in what the cross-encoder reads.
+  require(rag::rerankerPassage("Title", "body text") == "Title body text", "title is prefixed with one space");
+  require(rag::rerankerPassage("", "body text") == "body text", "empty title leaves the chunk unchanged");
+  require(rag::rerankerPassage("  ", " body ") == "body", "surrounding whitespace is stripped");
+}
+
 void testMmrModeParses() {
   require(rag::advancedModeFromString("mmr") == rag::AdvancedMode::Mmr, "mmr mode parse failed");
   require(rag::advancedModeToString(rag::AdvancedMode::Mmr) == "mmr", "mmr mode string failed");
@@ -928,5 +937,6 @@ int main() {
   testOracleNoisyParsesAndValidates();
   testGoldPositionSourcesParseAndValidate();
   testGoldReorderMovesOnlyTheGoldBlock();
+  testRerankerPassageFollowsBeir();
   return 0;
 }

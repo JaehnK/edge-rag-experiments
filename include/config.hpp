@@ -83,6 +83,10 @@ struct RerankerConfig {
   std::string model_path;
   std::string sentencepiece_model_path;
   int max_length;
+  // Prefix each chunk with its document title when scoring (BEIR reranking
+  // input). Off by default so configs written before 2026-10-05 keep scoring
+  // bare chunks and stay reproducible.
+  bool include_title = false;
   // Resolved from RetrievalConfig::onnx_threads at startup; not read from YAML
   // directly so the embedder and reranker can never end up on different counts.
   int n_threads = 1;
