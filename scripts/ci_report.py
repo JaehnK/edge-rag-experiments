@@ -39,8 +39,11 @@ SCIFACT = {"Qwen3-4B": "reports/phase2-pi", "Gemma 4 E2B": "reports/phase2-pi-ge
 FIQA = {"Qwen3-4B": "reports/fiqa-answer-pi", "Gemma 4 E2B": "reports/fiqa-answer-pi-gemma4-e2b"}
 GOLDPOS = {"Qwen3-4B": ("reports/goldpos-pi/qwen3-4b", "reports/phase2-pi/scifact_none.jsonl"),
            "Gemma 4 E2B": ("reports/goldpos-pi/gemma4-e2b", "reports/phase2-pi-gemma4-e2b/scifact_none.jsonl")}
+# Re-ranking 은 리랭커 입력에 제목을 붙여 다시 잰 값이다(B7, 2026-10-05) — 제목 없이 잰 값은
+# scifact_rerank_notitle.jsonl 로 남아 있다. LLMLingua-2 는 사후 확인 실험(B6)이라 Holm 가족에 넣지 않는다.
 CONDS = [("oracle_noisy", "오라클+잡음"), ("rerank", "Re-ranking"), ("hyde", "HyDE"),
-         ("query_rewrite", "Query Rewriting"), ("mmr", "MMR"), ("contextual_compression", "Contextual Compression")]
+         ("query_rewrite", "Query Rewriting"), ("mmr", "MMR"), ("contextual_compression", "Contextual Compression"),
+         ("llmlingua2", "LLMLingua-2 (B6, 사후)")]
 Z = norm.ppf(0.975)
 Z_POWER = norm.ppf(0.8)
 
@@ -117,6 +120,8 @@ def pct_row(label: str, base: dict[str, int], other: dict[str, int], ids: list[s
     theta, lo, hi = newcombe_paired(a, b, c, d)
     p = mcnemar_exact(b, c)
     mde = mde_mcnemar(len(ids), (b + c) / len(ids))
+    if b + c == 0:  # 갈린 쌍이 없으면 오즈비와 검출 한계를 정의할 수 없다
+        return f"| {label} | **{fmt_pp(theta)}** [{fmt_pp(lo)}, {fmt_pp(hi)}] | — | 0 / 0 | 1.000 | — |"
     o, olo, ohi = conditional_or(b, c)
     return (f"| {label} | **{fmt_pp(theta)}** [{fmt_pp(lo)}, {fmt_pp(hi)}] | {fmt_or(o)} [{fmt_or(olo)}, {fmt_or(ohi)}] | "
             f"{b} / {c} | {p:.3f} | {mde * 100:.1f} |")
@@ -206,8 +211,8 @@ def main() -> int:
     print("---\n")
     print("**방법 메모.** 차이 구간(SciFact): Newcombe(1998) 방법 10 의 공식 — 두 조건의 정답률에 "
           "Wilson 점수 구간을 내고 짝 상관 φ = (ad−bc)/√((a+b)(c+d)(a+c)(b+d)) 로 묶는다(φ 연속성 "
-          "보정 없음). 이 구간은 점수 근사라 경계에서 정확 검정과 갈릴 수 있다(Gemma Re-ranking "
-          "[+0.3, +11.4] 대 p=.061). 판정은 사전 등록한 McNemar 정확 검정을 따르며, 그와 일관된 "
+          "보정 없음). 이 구간은 점수 근사라 경계에서 정확 검정과 갈릴 수 있다(Gemma HyDE "
+          "[+0.5, +10.2] 대 p=.052). 판정은 사전 등록한 McNemar 정확 검정을 따르며, 그와 일관된 "
           "구간은 조건부 OR 열이다. FiQA 구간: 질의 단위로 짝을 유지한 부트스트랩 10,000회, 백분위, "
           "seed 42. 검출 한계(사후): McNemar 는 실측 불일치율 ψ 로 검정력 "
           "Φ((δ√n − 1.96√ψ)/√(ψ−δ²)) = .8 을 푼 δ, FiQA 는 2.80·sd/√n.")
