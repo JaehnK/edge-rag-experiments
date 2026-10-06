@@ -69,3 +69,8 @@
 .DS_Store
 /models/**/*.safetensors
 /models/**/*.tiktoken
+
+# 리랭커 건전성 점검의 전체 출력(문맥 포함, 파일당 12~50MB)은 넣지 않는다 — 순위·점수만 담은
+# *.ids.jsonl 을 넣고, 전체는 scripts/run_reranker_sanity_pc.sh 로 다시 만든다.
+reports/reranker-sanity-pc/*.jsonl
+!reports/reranker-sanity-pc/*.ids.jsonl
