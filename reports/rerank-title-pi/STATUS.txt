@@ -1,0 +1,5 @@
+qwen3-4b none_reuse ok (10 10)
+qwen3-4b rerank_title done 10/05 17:29
+gemma4-e2b none_reuse ok (10 10)
+gemma4-e2b rerank_title done 10/05 21:30
+ALL_DONE 10/05 21:30
