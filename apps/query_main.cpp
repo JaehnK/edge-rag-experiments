@@ -339,7 +339,8 @@ int main(int argc, char** argv) {
     retrieval_cfg.onnx_threads = onnx_threads;
     retrieval_cfg.reranker.n_threads = onnx_threads;
     rag::EmbeddingModel embedding_model(
-        model_cfg.onnx_model_path, model_cfg.tokenizer_json_path, 256, onnx_threads,
+        model_cfg.onnx_model_path, model_cfg.tokenizer_json_path,
+        static_cast<size_t>(model_cfg.embedding_max_length), onnx_threads,
         rag::parseEmbeddingPooling(model_cfg.embedding_pooling), model_cfg.embedding_query_prefix);
     rag::Retriever retriever(embedding_model, std::move(index), std::move(chunks));
     rag::PromptBuilder prompt_builder(retrieval_cfg.prompt);

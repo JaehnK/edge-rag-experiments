@@ -14,3 +14,7 @@ reranker  BAAI/bge-reranker-base  bge-reranker-base-onnx/sentencepiece.bpe.model
 compressor  microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank  llmlingua-2-bert-base-multilingual-cased-meetingbank/model.onnx  898637e6967ed1611d6f8f5c36f54a4200392225b2261b59e2122eceff2e8714  709574473
 compressor  microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank  llmlingua-2-bert-base-multilingual-cased-meetingbank/tokenizer.json  bf1b59b7b11c95f194f51708d918eea378e09d05f84c0e1656dc5180e8117088  2919362
 compressor  openai/tiktoken  llmlingua-2-bert-base-multilingual-cased-meetingbank/cl100k_base.tiktoken  223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  1681126
+# 2026-10-18: B2 검색기 교체의 처치 임베더. 고정 리비전 5c38ec7 의 onnx/model.onnx 그대로(HF linked-etag 와 일치).
+# tokenizer.json 의 어휘·정규화기는 MiniLM 과 같아 청크 파일이 바이트 단위로 같다.
+embedder  BAAI/bge-small-en-v1.5  bge-small-en-v1.5-onnx/model.onnx  828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35  133093490
+embedder  BAAI/bge-small-en-v1.5  bge-small-en-v1.5-onnx/tokenizer.json  d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66  711396

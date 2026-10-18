@@ -93,6 +93,10 @@ ModelConfig ConfigLoader::loadModelConfig(const std::string& path) {
     throw std::runtime_error("Unsupported embedding_pooling: " + cfg.embedding_pooling + " (mean | cls)");
   }
   cfg.embedding_query_prefix = readOptional<std::string>(root, "embedding_query_prefix", "");
+  cfg.embedding_max_length = readOptional<int>(root, "embedding_max_length", 256);
+  if (cfg.embedding_max_length < 2) {
+    throw std::runtime_error("embedding_max_length must be >= 2.");
+  }
 
   cfg.n_gpu_layers = readRequired<int>(root, "n_gpu_layers");
   cfg.n_ctx = readRequired<int>(root, "n_ctx");

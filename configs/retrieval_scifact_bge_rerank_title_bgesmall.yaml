@@ -1,0 +1,41 @@
+data_dir: "data/beir/scifact_corpus"
+index_path: "data/indexes/scifact_bgesmall/faiss.index"
+chunk_store_path: "data/indexes/scifact_bgesmall/chunks.jsonl"
+
+chunk_size: 256
+chunk_overlap: 32
+top_k: 3
+rerank_candidate_k: 9
+
+reranker:
+  # 2026-10-05: 문서 제목을 청크 앞에 붙여 채점한다(BEIR 식 입력). 제목 없이 채점하면
+  # SciFact nDCG@10 이 0.665 로 공개값(0.723)에 못 미쳤다 — reranker_sanity_results.md.
+  include_title: true
+  backend: "bge"
+  model_path: "models/bge-reranker-base-onnx/model.onnx"
+  sentencepiece_model_path: "models/bge-reranker-base-onnx/sentencepiece.bpe.model"
+  max_length: 512
+
+# HyDE 원문(Gao et al. 2212.10496) 기본값. num_documents 8은 Pi에서 쿼리당 생성
+# 8회를 뜻하므로 비용이 크다. 낮춰서 돌린다면 낮춘 값을 논문에 명시해야 한다 —
+# 몰래 1로 두는 것과 "비용 때문에 N=4로 낮췄다"고 밝히는 것은 서술이 정반대다.
+hyde:
+  num_documents: 8
+  temperature: 0.7
+  max_new_tokens: 512
+
+prompt:
+  system_prompt_path: "configs/prompt_system_scifact.txt"
+  hyde_prompt_path: "configs/prompt_hyde_scifact.txt"
+  context_section: "Evidence"
+  context_item_label: "Evidence"
+  query_section: "Claim"
+  output_section: "Output"
+
+# advanced=llmlingua2 — 전용 압축기(LLMLingua-2, bert-base-multilingual-cased 판). rate 는
+# compress_prompt_llmlingua2 기본값. 이 블록은 그 모드에서만 읽힌다(2026-10-04).
+llmlingua2:
+  model_path: "models/llmlingua-2-bert-base-multilingual-cased-meetingbank/model.onnx"
+  tokenizer_json_path: "models/llmlingua-2-bert-base-multilingual-cased-meetingbank/tokenizer.json"
+  tiktoken_path: "models/llmlingua-2-bert-base-multilingual-cased-meetingbank/cl100k_base.tiktoken"
+  rate: 0.5
