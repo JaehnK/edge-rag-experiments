@@ -47,7 +47,7 @@ std::vector<RetrievedChunk> Retriever::retrieve(const std::string& query, const 
     return {};
   }
 
-  return retrieveByVector(embedding_model_->embed(query), top_k);
+  return retrieveByVector(embedding_model_->embedQuery(query), top_k);
 }
 
 std::vector<float> Retriever::embed(const std::string& text) const {
@@ -55,6 +55,13 @@ std::vector<float> Retriever::embed(const std::string& text) const {
     throw std::runtime_error("Retriever has no embedding model.");
   }
   return embedding_model_->embed(text);
+}
+
+std::vector<float> Retriever::embedQuery(const std::string& query) const {
+  if (!embedding_model_) {
+    throw std::runtime_error("Retriever has no embedding model.");
+  }
+  return embedding_model_->embedQuery(query);
 }
 
 std::vector<float> Retriever::chunkEmbedding(const int64_t chunk_id) const {

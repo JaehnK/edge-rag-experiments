@@ -88,6 +88,11 @@ ModelConfig ConfigLoader::loadModelConfig(const std::string& path) {
   cfg.llama_model_path = readRequired<std::string>(root, "llama_model_path");
   cfg.onnx_model_path = readRequired<std::string>(root, "onnx_model_path");
   cfg.tokenizer_json_path = readRequired<std::string>(root, "tokenizer_json_path");
+  cfg.embedding_pooling = readOptional<std::string>(root, "embedding_pooling", "mean");
+  if (cfg.embedding_pooling != "mean" && cfg.embedding_pooling != "cls") {
+    throw std::runtime_error("Unsupported embedding_pooling: " + cfg.embedding_pooling + " (mean | cls)");
+  }
+  cfg.embedding_query_prefix = readOptional<std::string>(root, "embedding_query_prefix", "");
 
   cfg.n_gpu_layers = readRequired<int>(root, "n_gpu_layers");
   cfg.n_ctx = readRequired<int>(root, "n_ctx");

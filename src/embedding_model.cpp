@@ -166,13 +166,27 @@ std::vector<float> l2Normalize(std::vector<float> vec) {
   return vec;
 }
 
+EmbeddingPooling parseEmbeddingPooling(const std::string& value) {
+  if (value == "mean") {
+    return EmbeddingPooling::Mean;
+  }
+  if (value == "cls") {
+    return EmbeddingPooling::Cls;
+  }
+  throw std::runtime_error("Unsupported embedding pooling: " + value + " (mean | cls)");
+}
+
 EmbeddingModel::EmbeddingModel(const std::string& onnx_model_path,
                                const std::string& tokenizer_json_path,
                                const size_t max_length,
-                               const int n_threads)
+                               const int n_threads,
+                               const EmbeddingPooling pooling,
+                               std::string query_prefix)
     : tokenizer_(std::make_unique<BertWordPieceTokenizer>(tokenizer_json_path, max_length)),
       env_(ORT_LOGGING_LEVEL_WARNING, "rag-embedding"),
       memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)),
+      pooling_(pooling),
+      query_prefix_(std::move(query_prefix)),
       embedding_dim_(0) {
   session_options_.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
   session_options_.SetIntraOpNumThreads(std::max(1, n_threads));
@@ -278,6 +292,11 @@ std::vector<float> EmbeddingModel::embed(const std::string& text) const {
   if (out_shape.size() == 2) {
     const int64_t dim = out_shape[1];
     embedding.assign(data, data + dim);
+  } else if (out_shape.size() == 3 && pooling_ == EmbeddingPooling::Cls) {
+    // [CLS] is always position 0 — the tokenizer prepends it and truncation
+    // only ever cuts from the end.
+    const int64_t dim = out_shape[2];
+    embedding.assign(data, data + dim);
   } else if (out_shape.size() == 3) {
     const int64_t seq_len = out_shape[1];
     const int64_t dim = out_shape[2];
@@ -306,6 +325,10 @@ std::vector<float> EmbeddingModel::embed(const std::string& text) const {
   embedding = l2Normalize(std::move(embedding));
   embedding_dim_ = static_cast<int>(embedding.size());
   return embedding;
+}
+
+std::vector<float> EmbeddingModel::embedQuery(const std::string& query) const {
+  return embed(query_prefix_ + query);
 }
 
 std::vector<std::vector<float>> EmbeddingModel::embedBatch(const std::vector<std::string>& texts) const {
