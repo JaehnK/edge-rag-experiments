@@ -10,6 +10,7 @@
 | `results_summary.md` | **결과 종합.** 결론, 표, 정정 이력, 다음 단계. 논문 결과 절의 뼈대 |
 | `experiment_design.md` | **설계만.** 본 설계(A)와 확인 실험 B1~B7, 판정 규칙 |
 | `ci_tables.md` | 신뢰구간·검출 한계 표 (자동 생성: `scripts/ci_report.py`) |
+| `b2_preregistration.md` | B2 검색기 교체 사전 등록 (10/18 동결 해제) — 예측 모형과 판정 규칙 |
 
 ## 논문 절별로
 
