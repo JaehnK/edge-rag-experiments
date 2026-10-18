@@ -178,6 +178,11 @@ def cmd_evaluate(gold: dict[str, str]) -> int:
     ret = {m: rows(f"{BGE_RET}/scifact_{m}.jsonl") for m in ("none", "rerank")}
     ans = {m: rows(f"{BGE_ANS}/scifact_{m}.jsonl") for m in ("none", "rerank", "oracle_noisy")
            if os.path.exists(os.path.join(ROOT, BGE_ANS, f"scifact_{m}.jsonl"))}
+    # 파이 빌드가 MiniLM none 을 재현하지 못했으면 run_b2_pi.sh 가 같은 빌드로 다시 돌린 것을 기준으로 쓴다.
+    rerun = os.path.join(BGE_ANS, "scifact_minilm_none.jsonl")
+    if os.path.exists(os.path.join(ROOT, rerun)):
+        m_none = rows(rerun)
+        print(f"(P1 기준: {rerun})\n")
     ids = decidable_ids(gold, m_none, ret["none"], ret["rerank"], *ans.values())
     n = len(ids)
 
