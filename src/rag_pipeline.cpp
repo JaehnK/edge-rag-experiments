@@ -28,7 +28,7 @@ namespace {
 std::vector<float> meanEmbedding(const Retriever& retriever,
                                  const std::string& query,
                                  const std::vector<std::string>& documents) {
-  std::vector<float> sum = retriever.embed(query);
+  std::vector<float> sum = retriever.embedQuery(query);
   for (const auto& document : documents) {
     const std::vector<float> vec = retriever.embed(document);
     if (vec.size() != sum.size()) {
@@ -190,7 +190,7 @@ RagResult RagPipeline::run(const std::string& query,
     if (!hyde_documents.empty()) {
       search_embedding = meanEmbedding(*retriever_, query, hyde_documents);
     } else {
-      search_embedding = retriever_->embed(retrieval_query);
+      search_embedding = retriever_->embedQuery(retrieval_query);
     }
     contexts = retriever_->retrieveByVector(search_embedding, retrieve_k);
   } else if (context_override.source == ContextSource::Oracle) {

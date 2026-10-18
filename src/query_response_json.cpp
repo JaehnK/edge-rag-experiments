@@ -204,6 +204,10 @@ nlohmann::json buildRunConfigJson(const ModelConfig& model_cfg,
   run_config["advanced"] = advancedModeToString(advanced);
   run_config["generation"] = buildGenerationConfigJson(model_cfg);
   run_config["retrieval"] = buildRetrievalConfigJson(retrieval_cfg);
+  run_config["embedding"] = nlohmann::json{{"onnx_model_path", model_cfg.onnx_model_path},
+                                           {"pooling", model_cfg.embedding_pooling},
+                                           {"query_prefix", model_cfg.embedding_query_prefix},
+                                           {"max_length", model_cfg.embedding_max_length}};
   run_config["prompt"] = buildPromptConfigJson(model_cfg, retrieval_cfg);
   return run_config;
 }

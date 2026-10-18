@@ -10,6 +10,18 @@ struct ModelConfig {
   std::string llama_model_path;
   std::string onnx_model_path;
   std::string tokenizer_json_path;
+  // How the embedder is meant to be used, per its model card. The defaults
+  // ("mean", no prefix) are all-MiniLM-L6-v2's. bge-small-en-v1.5 takes the
+  // [CLS] vector and prefixes retrieval queries — never passages — with an
+  // instruction (B2, experiment_design.md). Swapping the ONNX file without
+  // these would run the new embedder the old one's way.
+  std::string embedding_pooling;
+  std::string embedding_query_prefix;
+  // Token limit, [CLS]/[SEP] included. 256 is MiniLM's trained length;
+  // bge-small-en-v1.5 takes 512. Chunks are 256 *words*, so on SciFact over
+  // half of them run past 256 tokens and the limit decides how much of a chunk
+  // the embedder sees.
+  int embedding_max_length;
   std::string prompt_system_path;
 
   int n_gpu_layers;

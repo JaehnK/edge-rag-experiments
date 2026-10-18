@@ -14,9 +14,7 @@ EMBEDDING_REVISION="${EMBEDDING_REVISION:-${PINNED_EMBEDDING_REVISION}}"
 EMBEDDING_MODEL_FILE="${EMBEDDING_MODEL_FILE:-onnx/model.onnx}"
 EMBEDDING_TOKENIZER_FILE="${EMBEDDING_TOKENIZER_FILE:-tokenizer.json}"
 
-DEST_DIR="${ROOT_DIR}/models/all-MiniLM-L6-v2-onnx"
-MODEL_OUT="${DEST_DIR}/model.onnx"
-TOKENIZER_OUT="${DEST_DIR}/tokenizer.json"
+DEST_DIR="${EMBEDDING_DEST_DIR:-${ROOT_DIR}/models/all-MiniLM-L6-v2-onnx}"
 
 MODEL_SHA256="${MODEL_SHA256:-}"
 TOKENIZER_SHA256="${TOKENIZER_SHA256:-}"
@@ -24,7 +22,10 @@ FORCE=0
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/setup_embedding_model.sh [--force]
+Usage: scripts/setup_embedding_model.sh [--bge-small] [--force]
+
+  --bge-small  B2(검색기 교체)의 처치 임베더 BAAI/bge-small-en-v1.5 를 고정 리비전으로 받는다
+               → models/bge-small-en-v1.5-onnx/
 
 Downloads ONNX embedding model + tokenizer.json from the same Hugging Face repo/revision.
 Default source:
@@ -42,6 +43,7 @@ Optional env:
   EMBEDDING_REVISION
   EMBEDDING_MODEL_FILE
   EMBEDDING_TOKENIZER_FILE
+  EMBEDDING_DEST_DIR
   MODEL_SHA256
   TOKENIZER_SHA256
 USAGE
@@ -60,6 +62,15 @@ while [ "$#" -gt 0 ]; do
       FORCE=1
       shift
       ;;
+    --bge-small)
+      # B2 는 이 하나로 미리 고정한 후보다(experiment_design.md B2). 리비전은 2026-10-18 의
+      # main(5c38ec7). 해시는 models/RETRIEVAL_MANIFEST.txt 와 대조한다.
+      EMBEDDING_REPO="BAAI/bge-small-en-v1.5"
+      EMBEDDING_REVISION="5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+      PINNED_EMBEDDING_REVISION="${EMBEDDING_REVISION}"
+      DEST_DIR="${ROOT_DIR}/models/bge-small-en-v1.5-onnx"
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
@@ -74,6 +85,9 @@ done
 
 need_cmd curl
 need_cmd mktemp
+
+MODEL_OUT="${DEST_DIR}/model.onnx"
+TOKENIZER_OUT="${DEST_DIR}/tokenizer.json"
 
 MODEL_URL="https://huggingface.co/${EMBEDDING_REPO}/resolve/${EMBEDDING_REVISION}/${EMBEDDING_MODEL_FILE}"
 TOKENIZER_URL="https://huggingface.co/${EMBEDDING_REPO}/resolve/${EMBEDDING_REVISION}/${EMBEDDING_TOKENIZER_FILE}"

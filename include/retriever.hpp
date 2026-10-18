@@ -21,9 +21,11 @@ class Retriever {
   // documents' embeddings, so it needs to hand in a vector rather than text.
   std::vector<RetrievedChunk> retrieveByVector(const std::vector<float>& embedding, int top_k) const;
 
-  // Exposed so callers can build that mean. Returns the same vector retrieve()
-  // would compute internally for the same text.
+  // Exposed so callers can build that mean. embedQuery() returns the same
+  // vector retrieve() computes for the same query; embed() is for passages
+  // (HyDE drafts) and skips the embedder's query instruction.
   std::vector<float> embed(const std::string& text) const;
+  std::vector<float> embedQuery(const std::string& query) const;
 
   // The indexed embedding of one chunk, read back from FAISS rather than
   // recomputed. MMR scores candidates against each other, and re-embedding
