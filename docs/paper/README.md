@@ -11,6 +11,7 @@
 | `experiment_design.md` | **설계만.** 본 설계(A)와 확인 실험 B1~B7, 판정 규칙 |
 | `ci_tables.md` | 신뢰구간·검출 한계 표 (자동 생성: `scripts/ci_report.py`) |
 | `b2_preregistration.md` | B2 검색기 교체 사전 등록 (10/18 동결 해제) — 예측 모형과 판정 규칙 |
+| `b2_results.md` | B2 결과 — 임베더 교체 +7.4%p, 예측 P1 반증·P2 적중, 질문 A |
 
 ## 논문 절별로
 
@@ -21,6 +22,6 @@
 | 실험 환경·구현 | `implementation_fidelity.md`(원 논문 대조, LLMLingua-2 599/600), `phase2_pi_results.md`(기기·비용) |
 | 결과 — SciFact | `results_summary.md`, `phase2_pi_results.md`, `ci_tables.md` |
 | 결과 — FiQA | `fiqa_answer_results.md`, `ci_tables.md` |
-| 결과 — 확인 실험 | `gold_position_results.md`(B1 정답 위치), `reranker_sanity_results.md`(B5 리랭커 점검, 제목 누락) |
+| 결과 — 확인 실험 | `gold_position_results.md`(B1 정답 위치), `reranker_sanity_results.md`(B5 리랭커 점검, 제목 누락), `b2_results.md`(B2 검색기 교체) |
 | 타당성·한계 | `judge_retest_results.md`(심판 재채점 ICC 0.95), `reranker_sanity_results.md`, `implementation_fidelity.md` |
 | 투고 | `venue_lineup.md` (투고 후보와 조건) |
