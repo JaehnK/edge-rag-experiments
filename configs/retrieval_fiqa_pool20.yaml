@@ -1,0 +1,15 @@
+# 후보 풀 천장 측정 전용 — retrieval_scifact_pool9.yaml 과 같은 역할.
+data_dir: "data/beir/fiqa_corpus"
+index_path: "data/indexes/fiqa/faiss.index"
+chunk_store_path: "data/indexes/fiqa/chunks.jsonl"
+
+chunk_size: 256
+chunk_overlap: 32
+top_k: 20
+
+prompt:
+  system_prompt_path: "configs/prompt_system_fiqa.txt"
+  context_section: "Passages"
+  context_item_label: "Passage"
+  query_section: "Question"
+  output_section: "Output"
